@@ -121,8 +121,9 @@ class MarketManager:
         if state.get_empty_count() > 8:
             return False
         land_cost = LAND_COSTS[unlocked - 1]
-        # Cover the land plus seed money for the new quadrant.
-        return state.money >= land_cost + 400
+        # Keep a comfortable buffer after the purchase so seed/hire spending is
+        # never starved (delays the buy until the first melon payout typically).
+        return state.money >= land_cost + 1000
 
     def _seed_orders(self, state) -> List[List[Any]]:
         crop = economy.best_crop(state)
@@ -131,9 +132,13 @@ class MarketManager:
         if state.get_empty_count() <= 0:
             return []
 
-        # Only buy as many seeds as we can actually plant soon.
+        # Only buy as many seeds as we can actually plant soon: bounded by the
+        # real number of empty tiles, not the theoretical capacity of all hands.
+        empty = state.get_empty_count()
+        if empty <= 0:
+            return []
         capacity = int((1 + len(state.hands)) * state.turns_per_day / 1.4)
-        overall_left = max(0, capacity - state.get_plant_count())
+        overall_left = max(0, min(capacity, empty) - state.get_plant_count())
         crop_cap = CAPS.get(crop, 10 ** 9)
         crop_plants = sum(1 for _, _, t in state.iter_plants() if t.crop == crop)
         crop_left = max(0, min(overall_left, crop_cap - crop_plants))
