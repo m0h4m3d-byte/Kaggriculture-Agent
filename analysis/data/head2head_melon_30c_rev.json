@@ -1,0 +1,154 @@
+{
+ "games": [
+  {
+   "candidate": "champ_26",
+   "opponent": "melon_30c",
+   "seed": 0,
+   "reward_p0": 30713.0,
+   "reward_p1": 28665.0,
+   "outcome": "p0",
+   "margin": 2048.0,
+   "liquidation_p0": 0,
+   "liquidation_p1": 0
+  },
+  {
+   "candidate": "champ_26",
+   "opponent": "melon_30c",
+   "seed": 1,
+   "reward_p0": 29841.0,
+   "reward_p1": 29841.0,
+   "outcome": "tie",
+   "margin": 0.0,
+   "liquidation_p0": 0,
+   "liquidation_p1": 0
+  },
+  {
+   "candidate": "champ_26",
+   "opponent": "melon_30c",
+   "seed": 2,
+   "reward_p0": 29738.0,
+   "reward_p1": 29928.0,
+   "outcome": "p1",
+   "margin": 190.0,
+   "liquidation_p0": 0,
+   "liquidation_p1": 0
+  },
+  {
+   "candidate": "champ_26",
+   "opponent": "melon_30c",
+   "seed": 3,
+   "reward_p0": 37011.0,
+   "reward_p1": 33613.0,
+   "outcome": "p0",
+   "margin": 3398.0,
+   "liquidation_p0": 0,
+   "liquidation_p1": 0
+  },
+  {
+   "candidate": "champ_26",
+   "opponent": "melon_30c",
+   "seed": 4,
+   "reward_p0": 29453.0,
+   "reward_p1": 29463.0,
+   "outcome": "p1",
+   "margin": 10.0,
+   "liquidation_p0": 0,
+   "liquidation_p1": 0
+  },
+  {
+   "candidate": "champ_26",
+   "opponent": "melon_30c",
+   "seed": 5,
+   "reward_p0": 30946.0,
+   "reward_p1": 30346.0,
+   "outcome": "p0",
+   "margin": 600.0,
+   "liquidation_p0": 0,
+   "liquidation_p1": 0
+  },
+  {
+   "candidate": "champ_26",
+   "opponent": "melon_30c",
+   "seed": 6,
+   "reward_p0": 29920.0,
+   "reward_p1": 29924.0,
+   "outcome": "p1",
+   "margin": 4.0,
+   "liquidation_p0": 0,
+   "liquidation_p1": 0
+  },
+  {
+   "candidate": "champ_26",
+   "opponent": "melon_30c",
+   "seed": 7,
+   "reward_p0": 30382.0,
+   "reward_p1": 30371.0,
+   "outcome": "p0",
+   "margin": 11.0,
+   "liquidation_p0": 0,
+   "liquidation_p1": 0
+  },
+  {
+   "candidate": "champ_26",
+   "opponent": "melon_30c",
+   "seed": 8,
+   "reward_p0": 30484.0,
+   "reward_p1": 30474.0,
+   "outcome": "p0",
+   "margin": 10.0,
+   "liquidation_p0": 0,
+   "liquidation_p1": 0
+  },
+  {
+   "candidate": "champ_26",
+   "opponent": "melon_30c",
+   "seed": 9,
+   "reward_p0": 31587.0,
+   "reward_p1": 27968.0,
+   "outcome": "p0",
+   "margin": 3619.0,
+   "liquidation_p0": 102,
+   "liquidation_p1": 0
+  },
+  {
+   "candidate": "champ_26",
+   "opponent": "melon_30c",
+   "seed": 10,
+   "reward_p0": 30486.0,
+   "reward_p1": 30466.0,
+   "outcome": "p0",
+   "margin": 20.0,
+   "liquidation_p0": 0,
+   "liquidation_p1": 0
+  },
+  {
+   "candidate": "champ_26",
+   "opponent": "melon_30c",
+   "seed": 11,
+   "reward_p0": 28527.0,
+   "reward_p1": 37279.0,
+   "outcome": "p1",
+   "margin": 8752.0,
+   "liquidation_p0": 0,
+   "liquidation_p1": 0
+  }
+ ],
+ "summary": {
+  "games": 12,
+  "wins": 7,
+  "losses": 4,
+  "ties": 1,
+  "win_rate": 0.5833333333333334,
+  "loss_rate": 0.3333333333333333,
+  "avg_money_p0": 30757.333333333332,
+  "avg_money_p1": 30694.833333333332,
+  "median_money_p0": 30433.0,
+  "min_money_p0": 28527.0,
+  "max_money_p0": 37011.0,
+  "std_money_p0": 2028.5250936469963,
+  "avg_margin": 1555.1666666666667,
+  "avg_winning_margin": 1386.5714285714287,
+  "avg_liquidation_p0": 8.5,
+  "avg_liquidation_p1": 0
+ }
+}

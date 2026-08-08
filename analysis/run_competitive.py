@@ -57,7 +57,9 @@ def play(candidate: str, opponent: str, seed: int):
     env = make("kaggriculture",
                configuration={"episodeSteps": 720},
                info={"seed": seed})
-    env.run([make_wrapper(candidate), make_wrapper(opponent)])
+    p1_agent = opponent if opponent in ("starter", "random", "pass") \
+        else make_wrapper(opponent)
+    env.run([make_wrapper(candidate), p1_agent])
     steps = env.steps
     final = steps[-1]
 
@@ -121,7 +123,8 @@ def main():
     out = args.out or os.path.join(REPO, "analysis", "data",
                                    "head2head_%s.json" % args.tag)
     if os.path.exists(out):
-        results = json.load(open(out))
+        data = json.load(open(out))
+        results = data.get("games", []) if isinstance(data, dict) else data
     else:
         results = []
     done = {(r["candidate"], r["opponent"], r["seed"]) for r in results}

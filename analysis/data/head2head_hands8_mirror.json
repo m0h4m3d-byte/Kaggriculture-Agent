@@ -1,0 +1,121 @@
+{
+ "games": [
+  {
+   "candidate": "hands8",
+   "opponent": "hands8",
+   "seed": 0,
+   "reward_p0": 36113.0,
+   "reward_p1": 33532.0,
+   "outcome": "p0",
+   "margin": 2581.0,
+   "liquidation_p0": 0,
+   "liquidation_p1": 0
+  },
+  {
+   "candidate": "hands8",
+   "opponent": "hands8",
+   "seed": 1,
+   "reward_p0": 38647.0,
+   "reward_p1": 38647.0,
+   "outcome": "tie",
+   "margin": 0.0,
+   "liquidation_p0": 0,
+   "liquidation_p1": 0
+  },
+  {
+   "candidate": "hands8",
+   "opponent": "hands8",
+   "seed": 2,
+   "reward_p0": 37389.0,
+   "reward_p1": 37818.0,
+   "outcome": "p1",
+   "margin": 429.0,
+   "liquidation_p0": 0,
+   "liquidation_p1": 0
+  },
+  {
+   "candidate": "hands8",
+   "opponent": "hands8",
+   "seed": 3,
+   "reward_p0": 38857.0,
+   "reward_p1": 35734.0,
+   "outcome": "p0",
+   "margin": 3123.0,
+   "liquidation_p0": 52,
+   "liquidation_p1": 0
+  },
+  {
+   "candidate": "hands8",
+   "opponent": "hands8",
+   "seed": 4,
+   "reward_p0": 39230.0,
+   "reward_p1": 39104.0,
+   "outcome": "p0",
+   "margin": 126.0,
+   "liquidation_p0": 0,
+   "liquidation_p1": 0
+  },
+  {
+   "candidate": "hands8",
+   "opponent": "hands8",
+   "seed": 5,
+   "reward_p0": 38151.0,
+   "reward_p1": 38225.0,
+   "outcome": "p1",
+   "margin": 74.0,
+   "liquidation_p0": 0,
+   "liquidation_p1": 0
+  },
+  {
+   "candidate": "hands8",
+   "opponent": "hands8",
+   "seed": 6,
+   "reward_p0": 37697.0,
+   "reward_p1": 38210.0,
+   "outcome": "p1",
+   "margin": 513.0,
+   "liquidation_p0": 0,
+   "liquidation_p1": 0
+  },
+  {
+   "candidate": "hands8",
+   "opponent": "hands8",
+   "seed": 7,
+   "reward_p0": 38750.0,
+   "reward_p1": 38184.0,
+   "outcome": "p0",
+   "margin": 566.0,
+   "liquidation_p0": 0,
+   "liquidation_p1": 0
+  },
+  {
+   "candidate": "hands8",
+   "opponent": "hands8",
+   "seed": 8,
+   "reward_p0": 39218.0,
+   "reward_p1": 39218.0,
+   "outcome": "tie",
+   "margin": 0.0,
+   "liquidation_p0": 0,
+   "liquidation_p1": 0
+  }
+ ],
+ "summary": {
+  "games": 9,
+  "wins": 4,
+  "losses": 3,
+  "ties": 2,
+  "win_rate": 0.4444444444444444,
+  "loss_rate": 0.3333333333333333,
+  "avg_money_p0": 38228.0,
+  "avg_money_p1": 37630.22222222222,
+  "median_money_p0": 38647.0,
+  "min_money_p0": 36113.0,
+  "max_money_p0": 39230.0,
+  "std_money_p0": 959.9089077152639,
+  "avg_margin": 823.5555555555555,
+  "avg_winning_margin": 1599.0,
+  "avg_liquidation_p0": 5.777777777777778,
+  "avg_liquidation_p1": 0
+ }
+}

@@ -21,9 +21,11 @@ from crop_lifecycle import CROP_CONFIGS
 from economy import economy, CAPS
 from livestock import livestock
 
-# Maximum farm hands at any time. Fib(6)=8, so hand #7 costs $8/day - still a
-# bargain, but beyond this the farm is usually land- or cash-limited anyway.
-MAX_HANDS = 6
+# Maximum farm hands at any time. Fib(8)=21, so hand #8 costs $21/day - still a
+# bargain, and the extra ~29% labor wins the shared-market volume race net of
+# hire cost. CHAMP_27 ablation: 8 hands beat CHAMP_26 (6 hands) 48-0 head-to-head
+# with +12k margin and +4.6% solo profit; 10 hands regress (hire cost > value).
+MAX_HANDS = 8
 # Max seeds bought per turn (market orders are limited).
 SEED_ORDER_LIMIT = 10
 # Cash we never spend below so we can always fund seeds/hands.

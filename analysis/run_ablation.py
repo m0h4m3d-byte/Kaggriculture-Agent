@@ -269,6 +269,22 @@ def apply_variant(name):
     if name in ("stability_only",):
         setv(economy_mod, "STABILITY", dict(CROP_STAB))
 
+    # Competitive candidates (Phase 2): champion config + one knob.
+    if name in ("hands8", "hands10"):
+        setv(market_mod, "MAX_HANDS", 8 if name == "hands8" else 10)
+
+    if name == "melon_30c":
+        caps = {"CARROT": 12, "TOMATO": 8, "STRAWBERRY": 8, "MELON": 30}
+        setv(economy_mod, "CAPS", dict(caps))
+        setv(market_mod, "CAPS", dict(caps))
+        setv(economy_mod, "STABILITY", dict(CROP_STAB))
+        setv(livestock_mod, "ANIMAL_CAPS", {"GOOSE": 6, "COW": 3, "SHEEP": 0})
+        setv(livestock_mod, "BUY_ORDER", ["GOOSE", "COW"])
+
+    if name == "early_animals":
+        setv(market_mod, "ANIMAL_START_DAY", 0)
+        setv(market_mod, "ANIMAL_CASH_BUFFER", 800)
+
     if name == "goose_factory":
         setv(livestock_mod, "ANIMAL_CAPS", {"GOOSE": 22, "COW": 0, "SHEEP": 0})
         setv(livestock_mod, "BUY_ORDER", ["GOOSE"])

@@ -1,0 +1,154 @@
+{
+ "games": [
+  {
+   "candidate": "hands8",
+   "opponent": "pass",
+   "seed": 0,
+   "reward_p0": 59125.0,
+   "reward_p1": 3000.0,
+   "outcome": "p0",
+   "margin": 56125.0,
+   "liquidation_p0": 51,
+   "liquidation_p1": 0
+  },
+  {
+   "candidate": "hands8",
+   "opponent": "pass",
+   "seed": 1,
+   "reward_p0": 57546.0,
+   "reward_p1": 3000.0,
+   "outcome": "p0",
+   "margin": 54546.0,
+   "liquidation_p0": 50,
+   "liquidation_p1": 0
+  },
+  {
+   "candidate": "hands8",
+   "opponent": "pass",
+   "seed": 2,
+   "reward_p0": 58749.0,
+   "reward_p1": 3000.0,
+   "outcome": "p0",
+   "margin": 55749.0,
+   "liquidation_p0": 52,
+   "liquidation_p1": 0
+  },
+  {
+   "candidate": "hands8",
+   "opponent": "pass",
+   "seed": 3,
+   "reward_p0": 59108.0,
+   "reward_p1": 3000.0,
+   "outcome": "p0",
+   "margin": 56108.0,
+   "liquidation_p0": 51,
+   "liquidation_p1": 0
+  },
+  {
+   "candidate": "hands8",
+   "opponent": "pass",
+   "seed": 4,
+   "reward_p0": 59228.0,
+   "reward_p1": 3000.0,
+   "outcome": "p0",
+   "margin": 56228.0,
+   "liquidation_p0": 52,
+   "liquidation_p1": 0
+  },
+  {
+   "candidate": "hands8",
+   "opponent": "pass",
+   "seed": 5,
+   "reward_p0": 55737.0,
+   "reward_p1": 3000.0,
+   "outcome": "p0",
+   "margin": 52737.0,
+   "liquidation_p0": 0,
+   "liquidation_p1": 0
+  },
+  {
+   "candidate": "hands8",
+   "opponent": "pass",
+   "seed": 6,
+   "reward_p0": 59202.0,
+   "reward_p1": 3000.0,
+   "outcome": "p0",
+   "margin": 56202.0,
+   "liquidation_p0": 51,
+   "liquidation_p1": 0
+  },
+  {
+   "candidate": "hands8",
+   "opponent": "pass",
+   "seed": 7,
+   "reward_p0": 57756.0,
+   "reward_p1": 3000.0,
+   "outcome": "p0",
+   "margin": 54756.0,
+   "liquidation_p0": 51,
+   "liquidation_p1": 0
+  },
+  {
+   "candidate": "hands8",
+   "opponent": "pass",
+   "seed": 8,
+   "reward_p0": 57648.0,
+   "reward_p1": 3000.0,
+   "outcome": "p0",
+   "margin": 54648.0,
+   "liquidation_p0": 51,
+   "liquidation_p1": 0
+  },
+  {
+   "candidate": "hands8",
+   "opponent": "pass",
+   "seed": 9,
+   "reward_p0": 59642.0,
+   "reward_p1": 3000.0,
+   "outcome": "p0",
+   "margin": 56642.0,
+   "liquidation_p0": 0,
+   "liquidation_p1": 0
+  },
+  {
+   "candidate": "hands8",
+   "opponent": "pass",
+   "seed": 10,
+   "reward_p0": 58687.0,
+   "reward_p1": 3000.0,
+   "outcome": "p0",
+   "margin": 55687.0,
+   "liquidation_p0": 53,
+   "liquidation_p1": 0
+  },
+  {
+   "candidate": "hands8",
+   "opponent": "pass",
+   "seed": 11,
+   "reward_p0": 59934.0,
+   "reward_p1": 3000.0,
+   "outcome": "p0",
+   "margin": 56934.0,
+   "liquidation_p0": 0,
+   "liquidation_p1": 0
+  }
+ ],
+ "summary": {
+  "games": 12,
+  "wins": 12,
+  "losses": 0,
+  "ties": 0,
+  "win_rate": 1.0,
+  "loss_rate": 0.0,
+  "avg_money_p0": 58530.166666666664,
+  "avg_money_p1": 3000.0,
+  "median_money_p0": 58928.5,
+  "min_money_p0": 55737.0,
+  "max_money_p0": 59934.0,
+  "std_money_p0": 1120.021267159195,
+  "avg_margin": 55530.166666666664,
+  "avg_winning_margin": 55530.166666666664,
+  "avg_liquidation_p0": 38.5,
+  "avg_liquidation_p1": 0
+ }
+}
