@@ -285,6 +285,23 @@ def apply_variant(name):
         setv(market_mod, "ANIMAL_START_DAY", 0)
         setv(market_mod, "ANIMAL_CASH_BUFFER", 800)
 
+    if name in ("h8_m20", "h8_geese", "h8_early", "h8_seed20"):
+        setv(market_mod, "MAX_HANDS", 8)
+        setv(livestock_mod, "ANIMAL_CAPS", {"GOOSE": 6, "COW": 3, "SHEEP": 0})
+        setv(livestock_mod, "BUY_ORDER", ["GOOSE", "COW"])
+        setv(economy_mod, "STABILITY", dict(CROP_STAB))
+        caps = {"CARROT": 12, "TOMATO": 8, "STRAWBERRY": 8, "MELON": 20} if name == "h8_m20" \
+            else {"CARROT": 12, "TOMATO": 8, "STRAWBERRY": 8, "MELON": 26}
+        setv(economy_mod, "CAPS", dict(caps))
+        setv(market_mod, "CAPS", dict(caps))
+        if name == "h8_geese":
+            setv(livestock_mod, "ANIMAL_CAPS", {"GOOSE": 8, "COW": 3, "SHEEP": 0})
+        if name == "h8_early":
+            setv(market_mod, "ANIMAL_START_DAY", 0)
+            setv(market_mod, "ANIMAL_CASH_BUFFER", 800)
+        if name == "h8_seed20":
+            setv(market_mod, "SEED_ORDER_LIMIT", 20)
+
     if name == "goose_factory":
         setv(livestock_mod, "ANIMAL_CAPS", {"GOOSE": 22, "COW": 0, "SHEEP": 0})
         setv(livestock_mod, "BUY_ORDER", ["GOOSE"])

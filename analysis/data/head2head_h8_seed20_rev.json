@@ -1,0 +1,154 @@
+{
+ "games": [
+  {
+   "candidate": "champ_27",
+   "opponent": "h8_seed20",
+   "seed": 0,
+   "reward_p0": 36113.0,
+   "reward_p1": 33212.0,
+   "outcome": "p0",
+   "margin": 2901.0,
+   "liquidation_p0": 0,
+   "liquidation_p1": 0
+  },
+  {
+   "candidate": "champ_27",
+   "opponent": "h8_seed20",
+   "seed": 1,
+   "reward_p0": 38647.0,
+   "reward_p1": 38327.0,
+   "outcome": "p0",
+   "margin": 320.0,
+   "liquidation_p0": 0,
+   "liquidation_p1": 0
+  },
+  {
+   "candidate": "champ_27",
+   "opponent": "h8_seed20",
+   "seed": 2,
+   "reward_p0": 37389.0,
+   "reward_p1": 37498.0,
+   "outcome": "p1",
+   "margin": 109.0,
+   "liquidation_p0": 0,
+   "liquidation_p1": 0
+  },
+  {
+   "candidate": "champ_27",
+   "opponent": "h8_seed20",
+   "seed": 3,
+   "reward_p0": 38857.0,
+   "reward_p1": 35414.0,
+   "outcome": "p0",
+   "margin": 3443.0,
+   "liquidation_p0": 52,
+   "liquidation_p1": 0
+  },
+  {
+   "candidate": "champ_27",
+   "opponent": "h8_seed20",
+   "seed": 4,
+   "reward_p0": 39230.0,
+   "reward_p1": 38784.0,
+   "outcome": "p0",
+   "margin": 446.0,
+   "liquidation_p0": 0,
+   "liquidation_p1": 0
+  },
+  {
+   "candidate": "champ_27",
+   "opponent": "h8_seed20",
+   "seed": 5,
+   "reward_p0": 38151.0,
+   "reward_p1": 37905.0,
+   "outcome": "p0",
+   "margin": 246.0,
+   "liquidation_p0": 0,
+   "liquidation_p1": 0
+  },
+  {
+   "candidate": "champ_27",
+   "opponent": "h8_seed20",
+   "seed": 6,
+   "reward_p0": 37697.0,
+   "reward_p1": 37890.0,
+   "outcome": "p1",
+   "margin": 193.0,
+   "liquidation_p0": 0,
+   "liquidation_p1": 0
+  },
+  {
+   "candidate": "champ_27",
+   "opponent": "h8_seed20",
+   "seed": 7,
+   "reward_p0": 38750.0,
+   "reward_p1": 37864.0,
+   "outcome": "p0",
+   "margin": 886.0,
+   "liquidation_p0": 0,
+   "liquidation_p1": 0
+  },
+  {
+   "candidate": "champ_27",
+   "opponent": "h8_seed20",
+   "seed": 8,
+   "reward_p0": 39218.0,
+   "reward_p1": 38898.0,
+   "outcome": "p0",
+   "margin": 320.0,
+   "liquidation_p0": 0,
+   "liquidation_p1": 0
+  },
+  {
+   "candidate": "champ_27",
+   "opponent": "h8_seed20",
+   "seed": 9,
+   "reward_p0": 33154.0,
+   "reward_p1": 32698.0,
+   "outcome": "p0",
+   "margin": 456.0,
+   "liquidation_p0": 0,
+   "liquidation_p1": 0
+  },
+  {
+   "candidate": "champ_27",
+   "opponent": "h8_seed20",
+   "seed": 10,
+   "reward_p0": 37701.0,
+   "reward_p1": 35086.0,
+   "outcome": "p0",
+   "margin": 2615.0,
+   "liquidation_p0": 0,
+   "liquidation_p1": 0
+  },
+  {
+   "candidate": "champ_27",
+   "opponent": "h8_seed20",
+   "seed": 11,
+   "reward_p0": 37385.0,
+   "reward_p1": 31967.0,
+   "outcome": "p0",
+   "margin": 5418.0,
+   "liquidation_p0": 0,
+   "liquidation_p1": 52
+  }
+ ],
+ "summary": {
+  "games": 12,
+  "wins": 10,
+  "losses": 2,
+  "ties": 0,
+  "win_rate": 0.8333333333333334,
+  "loss_rate": 0.16666666666666666,
+  "avg_money_p0": 37691.0,
+  "avg_money_p1": 36295.25,
+  "median_money_p0": 37926.0,
+  "min_money_p0": 33154.0,
+  "max_money_p0": 39230.0,
+  "std_money_p0": 1621.8880972496222,
+  "avg_margin": 1446.0833333333333,
+  "avg_winning_margin": 1705.1,
+  "avg_liquidation_p0": 4.333333333333333,
+  "avg_liquidation_p1": 4.333333333333333
+ }
+}
