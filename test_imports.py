@@ -9,9 +9,9 @@ try:
     from constants import *
     from gamestate import GameState
     from crop_lifecycle import CROP_CONFIGS, get_crop_config
-    from actions import ActionBuilder, MarketBuilder
-    from navigation import find_path_bfs, get_next_direction
-    from task import Task, TaskManager, TaskBuilder
+    from actions import ActionBuilder
+    from pathfinding import find_path_bfs, next_move_direction
+    from task import Task, TaskBuilder, TaskPriority
     from main import KaggricultureAgent
     
     print("✅ All imports successful!")

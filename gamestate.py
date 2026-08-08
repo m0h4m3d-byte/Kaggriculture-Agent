@@ -26,7 +26,7 @@ AnimalName = str
 
 
 # ============================================================
-# Tile Types (Simplified - No Inheritance Issues)
+# Tile Types
 # ============================================================
 
 @dataclass(slots=True)
@@ -194,7 +194,7 @@ def animal_tile(
     return Tile(
         x=x,
         y=y,
-        kind=structure_kind,  # COOP or PASTURE
+        kind=structure_kind,
         structure_kind=structure_kind,
         placed_day=placed_day,
         yield_units=yield_units,
@@ -219,10 +219,17 @@ class MarketState:
     def get_price(self, resource: ResourceName) -> int:
         return self.prices.get(resource, 0)
 
+    def get_inventory(self, resource: ResourceName) -> int:
+        return self.inventory.get(resource, 0)
+
 
 @dataclass(slots=True)
 class TownState:
     unlocked_shops: List[ShopName]
+
+    @property
+    def num_shops(self) -> int:
+        return len(self.unlocked_shops)
 
 
 @dataclass(slots=True)
@@ -236,6 +243,14 @@ class PrivateState:
 
     def get_seed_count(self, crop: CropName) -> int:
         return self.seeds.get(crop, 0)
+
+    @property
+    def total_shed_items(self) -> int:
+        return sum(self.shed.values())
+
+    @property
+    def total_seeds(self) -> int:
+        return sum(self.seeds.values())
 
 
 @dataclass(slots=True)
@@ -263,6 +278,18 @@ class PlayerFarmState:
     def height(self) -> int:
         return len(self.tiles)
 
+    @property
+    def num_hands(self) -> int:
+        return len(self.hands)
+
+    @property
+    def unlocked_count(self) -> int:
+        return len(self.unlocked_quadrants)
+
+    @property
+    def all_unlocked(self) -> bool:
+        return self.unlocked_count == 4
+
     def get_tile(self, x: int, y: int) -> Optional[Tile]:
         if not (0 <= x < self.width and 0 <= y < self.height):
             return None
@@ -283,6 +310,10 @@ class PlayerFarmState:
         tile = self.get_tile(x, y)
         return tile is not None and tile.is_locked
 
+    def is_tile_occupied(self, x: int, y: int) -> bool:
+        tile = self.get_tile(x, y)
+        return tile is not None and tile.is_occupied
+
     def iter_tiles(self) -> Iterator[Tuple[int, int, Tile]]:
         for y, row in enumerate(self.tiles):
             for x, tile in enumerate(row):
@@ -292,6 +323,33 @@ class PlayerFarmState:
         for x, y, tile in self.iter_tiles():
             if tile.is_plant:
                 yield x, y, tile
+
+    def iter_empty(self) -> Iterator[Tuple[int, int, Tile]]:
+        for x, y, tile in self.iter_tiles():
+            if tile.is_empty:
+                yield x, y, tile
+
+    def iter_weeds(self) -> Iterator[Tuple[int, int, Tile]]:
+        for x, y, tile in self.iter_tiles():
+            if tile.is_weed:
+                yield x, y, tile
+
+    def iter_animals(self) -> Iterator[Tuple[int, int, Tile]]:
+        for x, y, tile in self.iter_tiles():
+            if tile.is_animal:
+                yield x, y, tile
+
+    def get_plant_count(self) -> int:
+        return sum(1 for _, _, _ in self.iter_plants())
+
+    def get_empty_count(self) -> int:
+        return sum(1 for _, _, _ in self.iter_empty())
+
+    def get_weed_count(self) -> int:
+        return sum(1 for _, _, _ in self.iter_weeds())
+
+    def get_animal_count(self) -> int:
+        return sum(1 for _, _, _ in self.iter_animals())
 
 
 @dataclass(slots=True)
@@ -420,9 +478,17 @@ class GameState:
             unlocked_shops=list(town_data.get("unlocked_shops", [])),
         )
 
+    # ============================================================
+    # Convenience Properties
+    # ============================================================
+
     @property
     def money(self) -> float:
         return self.player_state.money
+
+    @property
+    def enemy_money(self) -> float:
+        return self.enemy_state.money
 
     @property
     def farmer_pos(self) -> Position:
@@ -436,8 +502,94 @@ class GameState:
     def farmer_y(self) -> int:
         return self.player_state.farmer_y
 
+    @property
+    def tiles(self) -> List[List[Tile]]:
+        return self.player_state.tiles
+
+    @property
+    def enemy_tiles(self) -> List[List[Tile]]:
+        return self.enemy_state.tiles
+
+    @property
+    def unlocked_quadrants(self) -> List[Quadrant]:
+        return self.player_state.unlocked_quadrants
+
+    @property
+    def enemy_unlocked_quadrants(self) -> List[Quadrant]:
+        return self.enemy_state.unlocked_quadrants
+
+    @property
+    def hires_today(self) -> int:
+        return self.player_state.hires_today
+
+    @property
+    def hands(self) -> List[Position]:
+        return self.player_state.hands
+
+    @property
+    def enemy_hires_today(self) -> int:
+        return self.enemy_state.hires_today
+
+    @property
+    def width(self) -> int:
+        return self.player_state.width
+
+    @property
+    def height(self) -> int:
+        return self.player_state.height
+
+    @property
+    def prices(self) -> Dict[ResourceName, int]:
+        return self.market_state.prices
+
+    @property
+    def market_inventory(self) -> Dict[ResourceName, int]:
+        return self.market_state.inventory
+
+    @property
+    def seeds(self) -> Dict[CropName, int]:
+        return self.private_state.seeds
+
+    @property
+    def shed(self) -> Dict[ResourceName, int]:
+        return self.private_state.shed
+
+    @property
+    def inventories(self) -> List[Dict[ResourceName, int]]:
+        return self.private_state.inventories
+
+    @property
+    def unlocked_shops(self) -> List[ShopName]:
+        return self.town_state.unlocked_shops
+
+    @property
+    def num_shops(self) -> int:
+        return self.town_state.num_shops
+
+    @property
+    def enemy(self) -> int:
+        return 1 - self.player
+
+    @property
+    def is_player_zero(self) -> bool:
+        return self.player == 0
+
+    @property
+    def is_player_one(self) -> bool:
+        return self.player == 1
+
+    # ============================================================
+    # Tile Access Methods
+    # ============================================================
+
     def get_current_tile(self) -> Optional[Tile]:
         return self.player_state.get_current_tile()
+
+    def get_tile(self, x: int, y: int) -> Optional[Tile]:
+        return self.player_state.get_tile(x, y)
+
+    def get_enemy_tile(self, x: int, y: int) -> Optional[Tile]:
+        return self.enemy_state.get_tile(x, y)
 
     def is_tile_empty(self, x: int, y: int) -> bool:
         return self.player_state.is_tile_empty(x, y)
@@ -445,5 +597,103 @@ class GameState:
     def is_tile_plant(self, x: int, y: int) -> bool:
         return self.player_state.is_tile_plant(x, y)
 
+    def is_tile_locked(self, x: int, y: int) -> bool:
+        return self.player_state.is_tile_locked(x, y)
+
+    def is_tile_occupied(self, x: int, y: int) -> bool:
+        return self.player_state.is_tile_occupied(x, y)
+
+    def is_enemy_tile_empty(self, x: int, y: int) -> bool:
+        return self.enemy_state.is_tile_empty(x, y)
+
+    def is_enemy_tile_plant(self, x: int, y: int) -> bool:
+        return self.enemy_state.is_tile_plant(x, y)
+
+    def is_enemy_tile_locked(self, x: int, y: int) -> bool:
+        return self.enemy_state.is_tile_locked(x, y)
+
+    # ============================================================
+    # Iteration Methods
+    # ============================================================
+
+    def iter_tiles(self) -> Iterator[Tuple[int, int, Tile]]:
+        return self.player_state.iter_tiles()
+
     def iter_plants(self) -> Iterator[Tuple[int, int, Tile]]:
         return self.player_state.iter_plants()
+
+    def iter_empty(self) -> Iterator[Tuple[int, int, Tile]]:
+        return self.player_state.iter_empty()
+
+    def iter_weeds(self) -> Iterator[Tuple[int, int, Tile]]:
+        return self.player_state.iter_weeds()
+
+    def iter_animals(self) -> Iterator[Tuple[int, int, Tile]]:
+        return self.player_state.iter_animals()
+
+    def iter_enemy_tiles(self) -> Iterator[Tuple[int, int, Tile]]:
+        return self.enemy_state.iter_tiles()
+
+    def iter_enemy_plants(self) -> Iterator[Tuple[int, int, Tile]]:
+        return self.enemy_state.iter_plants()
+
+    # ============================================================
+    # Count Methods
+    # ============================================================
+
+    def get_plant_count(self) -> int:
+        return self.player_state.get_plant_count()
+
+    def get_empty_count(self) -> int:
+        return self.player_state.get_empty_count()
+
+    def get_weed_count(self) -> int:
+        return self.player_state.get_weed_count()
+
+    def get_animal_count(self) -> int:
+        return self.player_state.get_animal_count()
+
+    def get_enemy_plant_count(self) -> int:
+        return self.enemy_state.get_plant_count()
+
+    def get_enemy_empty_count(self) -> int:
+        return self.enemy_state.get_empty_count()
+
+    # ============================================================
+    # Market Helper Methods
+    # ============================================================
+
+    def get_price(self, resource: ResourceName) -> int:
+        return self.market_state.get_price(resource)
+
+    def get_market_inventory(self, resource: ResourceName) -> int:
+        return self.market_state.get_inventory(resource)
+
+    def get_shed_count(self, resource: ResourceName) -> int:
+        return self.private_state.get_shed_count(resource)
+
+    def get_seed_count(self, crop: CropName) -> int:
+        return self.private_state.get_seed_count(crop)
+
+    def has_seed(self, crop: CropName) -> bool:
+        return self.get_seed_count(crop) > 0
+
+    def has_item(self, resource: ResourceName) -> bool:
+        return self.get_shed_count(resource) > 0
+
+    def is_inside_bounds(self, x: int, y: int) -> bool:
+        return 0 <= x < self.width and 0 <= y < self.height
+
+    # ============================================================
+    # Shed Helpers
+    # ============================================================
+
+    @property
+    def shed_tiles(self) -> List[Position]:
+        """The four center tiles orthogonally adjacent to the shed."""
+        half = self.board_size // 2
+        return [(half - 1, half - 1), (half, half - 1), (half - 1, half), (half, half)]
+
+    def is_shed_adjacent(self, pos: Position) -> bool:
+        """True if `pos` is one of the shed-adjacent center tiles."""
+        return tuple(pos) in self.shed_tiles
