@@ -1,12 +1,9 @@
-Kaggriculture
-Create an agent to play in this farming simulation and compete with others to maximize your income
-
 Overview
 In this competition, you will design, build, and deploy an autonomous AI agent to manage a virtual farm, navigate a dynamic economy, and compete head-to-head against other agents on a live leaderboard.
 
 Start
 
-5 days ago
+9 days ago
 Close
 
 2 months to go
@@ -22,6 +19,7 @@ Collect and utilize fertilizer to boost crop yields.
 Buy neighboring quadrants of land to expand your farm's footprint.
 Trade smart on a dynamic market where prices react to your sales and town demand.
 Kaggriculture represents a highly complex environment that models the exact same dynamics found in real-world supply chains, dynamic market pricing, and industrial resource allocation under uncertainty. Underlying mechanics like scheduling resources, optimizing labor, adjusting to supply/demand price changes, and making long-horizon capital investments, serve as a high-fidelity sandbox for training AI to solve complex enterprise operations.
+
 
 
 Timeline
@@ -65,8 +63,6 @@ Prizes
 8th Place - $5,000
 9th Place - $5,000
 10th Place - $5,000
-
-
 How to Play
 Overview
 Each player starts with an empty farm and a small amount of income (seed money, if you will). Each turn, they can perform actions such as moving around the board, purchasing seeds or livestock, planting seeds, watering plants, harvesting produce or animal products, and selling that produce at the market. The game runs for a fixed amount of time representing one season, and the winner is determined by who has the most money in the bank at the end.
