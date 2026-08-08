@@ -5,8 +5,12 @@ Animals are the highest-ROI use of farm tiles (cow ~11x, sheep ~10x, goose
 ~6.5x vs wheat) because CARE roughly doubles their steady-state production.
 The catch: premium products (milk, wool) crash the market on gluts, so we cap
 concurrent animals per type to roughly each product's market capacity T. Eggs
-absorb gluts (log shape) and can be produced at higher volume; milk and wool
-cannot.
+absorb gluts (log shape) and can be produced at higher volume; milk cannot.
+
+CHAMP_26 ablation winner: sheep removed entirely (wool revenue never covers
+sheep + feed + care/pickup labor + pasture tile; +9.5k reward with melon cap
+26). Keep a small goose+cow portfolio funded only after the melon engine is
+cash-positive.
 
 Feeding is handled with bought wheat (BUY_PRODUCT WHEAT), which is roughly
 equivalent in cost to growing it but far simpler to schedule and also drains
@@ -25,8 +29,8 @@ from gamestate import GameState
 # correspond to each product's market capacity T (T/24 days of steady output):
 #   egg   T=332 -> ~13.8/day  -> 6 geese at 2/day = 12/day
 #   milk  T=122 -> ~5.1/day   -> 3 cows  at 1.5/day = 4.5/day
-#   wool  T=105 -> ~4.4/day   -> 3 sheep at 4/3/day = 4/day
-ANIMAL_CAPS: Dict[str, int] = {GOOSE: 6, COW: 3, SHEEP: 3}
+#   wool  T=105 -> ~4.4/day   -> sheep excluded (negative ROI vs feed+labor)
+ANIMAL_CAPS: Dict[str, int] = {GOOSE: 6, COW: 3, SHEEP: 0}
 
 # Steady-state units per day WITH daily CARE (base 1 + banked care bonus on
 # the next production tick). Egg 2/day, cow 3 per 2 days, sheep 4 per 3 days.
@@ -35,8 +39,8 @@ ANIMAL_YIELD_PER_DAY: Dict[str, float] = {GOOSE: 2.0, COW: 1.5, SHEEP: 4.0 / 3.0
 # Day the first scheduled production lands for an animal placed on day 0.
 ANIMAL_FIRST_YIELD_DAY: Dict[str, int] = {GOOSE: 4, COW: 8, SHEEP: 6}
 
-# Buy order: geese are cheapest and pay fastest; sheep/cows have higher ROI.
-BUY_ORDER: List[str] = [GOOSE, SHEEP, COW]
+# Buy order: geese are cheapest and pay fastest; cows follow (sheep removed).
+BUY_ORDER: List[str] = [GOOSE, COW]
 
 # Stop buying animals late in the season when they cannot pay back.
 LIVESTOCK_CUTOFF_DAY = 18

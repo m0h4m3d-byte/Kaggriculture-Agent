@@ -23,17 +23,19 @@ from crop_lifecycle import CROP_CONFIGS
 STABILITY: Dict[str, float] = {
     WHEAT: 1.00,
     CARROT: 0.90,
-    TOMATO: 0.80,
-    STRAWBERRY: 0.70,
-    MELON: 0.40,
+    TOMATO: 0.85,
+    STRAWBERRY: 0.85,
+    MELON: 0.60,
 }
 
 # Hard cap on concurrent plants per risky crop (glut control). Wheat uncapped.
+# CHAMP_26 ablation winner: melon cap 3 -> 26 (price decays gently at scale),
+# strawberry 4 -> 8, tomato 6 -> 8.
 CAPS: Dict[str, int] = {
     CARROT: 12,
-    TOMATO: 6,
-    STRAWBERRY: 4,
-    MELON: 3,
+    TOMATO: 8,
+    STRAWBERRY: 8,
+    MELON: 26,
 }
 
 # A non-wheat crop must beat wheat's expected profit/tile-day by this margin.
