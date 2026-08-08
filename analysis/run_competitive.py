@@ -77,11 +77,20 @@ def play(candidate: str, opponent: str, seed: int):
     liq1 = sum(n * final[1]["observation"]["market"]["prices"].get(k, 0)
                for k, n in final[1]["observation"]["private"]["shed"].items())
 
+    recs = fast_ledger(steps, player=0)
+    sell_sum, sell_cnt = {}, {}
+    for r in recs:
+        if r["op"] == "SELL":
+            sell_sum[r["item"]] = sell_sum.get(r["item"], 0) + r["price"]
+            sell_cnt[r["item"]] = sell_cnt.get(r["item"], 0) + 1
+    avg_sell_p0 = {k: round(sell_sum[k] / sell_cnt[k], 1) for k in sell_cnt}
+
     return {
         "candidate": candidate, "opponent": opponent, "seed": seed,
         "reward_p0": r0, "reward_p1": r1, "outcome": outcome,
         "margin": abs(r0 - r1),
         "liquidation_p0": liq0, "liquidation_p1": liq1,
+        "avg_sell_p0": avg_sell_p0,
     }
 
 
@@ -94,6 +103,12 @@ def aggregate(results):
     r1 = [r["reward_p1"] for r in results]
     margins = [r["margin"] for r in results]
     win_margins = [r["margin"] for r in results if r["outcome"] == "p0"]
+    avg_sell = {}
+    for item in ("MELON", "EGG", "MILK", "WHEAT", "FERTILIZER"):
+        vals = [r["avg_sell_p0"].get(item) for r in results
+                if r["avg_sell_p0"].get(item)]
+        if vals:
+            avg_sell[item] = round(statistics.mean(vals), 1)
     return {
         "games": n, "wins": wins, "losses": losses, "ties": ties,
         "win_rate": wins / n if n else 0.0,
@@ -108,6 +123,7 @@ def aggregate(results):
         "avg_winning_margin": statistics.mean(win_margins) if win_margins else 0.0,
         "avg_liquidation_p0": statistics.mean(r["liquidation_p0"] for r in results),
         "avg_liquidation_p1": statistics.mean(r["liquidation_p1"] for r in results),
+        "avg_sell_p0": avg_sell,
     }
 
 

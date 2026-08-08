@@ -53,6 +53,7 @@ Melon output: **202 melons @ avg price $218** (baseline: 26 @ $280). The melon e
 
 ## 4. What does NOT work
 
+- **Market-regime-aware sell timing (rejected 08/2026).** Capability under test: detect the live price trend and sell into mid-season "recovery windows" (price rising near base) instead of holding everything for the late-season dump. Implemented as `SELL_STRATEGY="regime"` (price-history EMA + `0.78*base` rising-window rule), champion-protected via a dispatcher. Head-to-head vs champ_27 (12 seeds, both sides): **regime 0-12 each way, avg p0 11,996 vs 38,728**; mirror row identical (38,769 vs 11,988). The $1 floor + gluts make early liquidation destroy value; the classic hold-until-late rule is strictly dominant. Reverted; `market.py` restored unchanged and re-verified to reproduce champ_27's exact rewards (vs starter seed 0 → 59,259).
 - **Fertilizer / goose scaling (fert_focus, goose_factory).** FERTILIZER is `linear`-above: $1 floor at ~493 net units (baseline sold ~95 at ~$100). Forcing 14 geese costs ~$12.6k + ~$5k feed; marginal fert+egg revenue never covers it — the animals subsystem goes to **-9,890**. Even solo vs pass, goose_factory earns 13,189 vs baseline 27,364.
 - **Wool (sheep).** Wool revenue (~2,231) never covers sheep purchase (~1,500-2,000) + feed + care/pickup labor + pasture tile. Removing sheep adds +22% on baseline and +$9.5k on top of the melon cap-26 engine.
 - **Stability alone** (caps at default): -4%. Crop mix shifts toward risky low-volume strawberry/melon without the volume to justify it.

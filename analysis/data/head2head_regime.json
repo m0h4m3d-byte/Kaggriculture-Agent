@@ -1,0 +1,193 @@
+{
+ "games": [
+  {
+   "candidate": "regime_sell",
+   "opponent": "champ_27",
+   "seed": 0,
+   "reward_p0": 11646.0,
+   "reward_p1": 34077.0,
+   "outcome": "p1",
+   "margin": 22431.0,
+   "liquidation_p0": 2233,
+   "liquidation_p1": 0,
+   "avg_sell_p0": {
+    "MELON": 144.2
+   }
+  },
+  {
+   "candidate": "regime_sell",
+   "opponent": "champ_27",
+   "seed": 1,
+   "reward_p0": 12167.0,
+   "reward_p1": 40282.0,
+   "outcome": "p1",
+   "margin": 28115.0,
+   "liquidation_p0": 2231,
+   "liquidation_p1": 0,
+   "avg_sell_p0": {
+    "MELON": 144.2
+   }
+  },
+  {
+   "candidate": "regime_sell",
+   "opponent": "champ_27",
+   "seed": 2,
+   "reward_p0": 12168.0,
+   "reward_p1": 39524.0,
+   "outcome": "p1",
+   "margin": 27356.0,
+   "liquidation_p0": 2232,
+   "liquidation_p1": 0,
+   "avg_sell_p0": {
+    "MELON": 144.2
+   }
+  },
+  {
+   "candidate": "regime_sell",
+   "opponent": "champ_27",
+   "seed": 3,
+   "reward_p0": 11646.0,
+   "reward_p1": 38523.0,
+   "outcome": "p1",
+   "margin": 26877.0,
+   "liquidation_p0": 2231,
+   "liquidation_p1": 51,
+   "avg_sell_p0": {
+    "MELON": 144.2
+   }
+  },
+  {
+   "candidate": "regime_sell",
+   "opponent": "champ_27",
+   "seed": 4,
+   "reward_p0": 12168.0,
+   "reward_p1": 40093.0,
+   "outcome": "p1",
+   "margin": 27925.0,
+   "liquidation_p0": 2232,
+   "liquidation_p1": 0,
+   "avg_sell_p0": {
+    "MELON": 144.2
+   }
+  },
+  {
+   "candidate": "regime_sell",
+   "opponent": "champ_27",
+   "seed": 5,
+   "reward_p0": 12166.0,
+   "reward_p1": 41413.0,
+   "outcome": "p1",
+   "margin": 29247.0,
+   "liquidation_p0": 2234,
+   "liquidation_p1": 0,
+   "avg_sell_p0": {
+    "MELON": 144.2
+   }
+  },
+  {
+   "candidate": "regime_sell",
+   "opponent": "champ_27",
+   "seed": 6,
+   "reward_p0": 12168.0,
+   "reward_p1": 39186.0,
+   "outcome": "p1",
+   "margin": 27018.0,
+   "liquidation_p0": 2232,
+   "liquidation_p1": 0,
+   "avg_sell_p0": {
+    "MELON": 144.2
+   }
+  },
+  {
+   "candidate": "regime_sell",
+   "opponent": "champ_27",
+   "seed": 7,
+   "reward_p0": 12170.0,
+   "reward_p1": 39478.0,
+   "outcome": "p1",
+   "margin": 27308.0,
+   "liquidation_p0": 2230,
+   "liquidation_p1": 0,
+   "avg_sell_p0": {
+    "MELON": 144.2
+   }
+  },
+  {
+   "candidate": "regime_sell",
+   "opponent": "champ_27",
+   "seed": 8,
+   "reward_p0": 12166.0,
+   "reward_p1": 40360.0,
+   "outcome": "p1",
+   "margin": 28194.0,
+   "liquidation_p0": 2234,
+   "liquidation_p1": 0,
+   "avg_sell_p0": {
+    "MELON": 144.2
+   }
+  },
+  {
+   "candidate": "regime_sell",
+   "opponent": "champ_27",
+   "seed": 9,
+   "reward_p0": 11658.0,
+   "reward_p1": 37598.0,
+   "outcome": "p1",
+   "margin": 25940.0,
+   "liquidation_p0": 2230,
+   "liquidation_p1": 0,
+   "avg_sell_p0": {
+    "MELON": 144.2
+   }
+  },
+  {
+   "candidate": "regime_sell",
+   "opponent": "champ_27",
+   "seed": 10,
+   "reward_p0": 12168.0,
+   "reward_p1": 38806.0,
+   "outcome": "p1",
+   "margin": 26638.0,
+   "liquidation_p0": 2233,
+   "liquidation_p1": 0,
+   "avg_sell_p0": {
+    "MELON": 144.2
+   }
+  },
+  {
+   "candidate": "regime_sell",
+   "opponent": "champ_27",
+   "seed": 11,
+   "reward_p0": 11656.0,
+   "reward_p1": 35400.0,
+   "outcome": "p1",
+   "margin": 23744.0,
+   "liquidation_p0": 2232,
+   "liquidation_p1": 0,
+   "avg_sell_p0": {
+    "MELON": 144.2
+   }
+  }
+ ],
+ "summary": {
+  "games": 12,
+  "wins": 0,
+  "losses": 12,
+  "ties": 0,
+  "win_rate": 0.0,
+  "loss_rate": 1.0,
+  "avg_money_p0": 11995.583333333334,
+  "avg_money_p1": 38728.333333333336,
+  "median_money_p0": 12166.5,
+  "min_money_p0": 11646.0,
+  "max_money_p0": 12170.0,
+  "std_money_p0": 243.32675504806747,
+  "avg_margin": 26732.75,
+  "avg_winning_margin": 0.0,
+  "avg_liquidation_p0": 2232,
+  "avg_liquidation_p1": 4.25,
+  "avg_sell_p0": {
+   "MELON": 144.2
+  }
+ }
+}
