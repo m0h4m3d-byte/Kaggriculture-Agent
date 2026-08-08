@@ -21,6 +21,7 @@ from gamestate import GameState, Position
 from task import Task, TaskPriority
 from economy import economy
 from livestock import livestock
+from telemetry import log
 
 # How many plant targets to advertise in one turn (bounded by seeds on hand).
 PLANT_TASK_LIMIT = 8
@@ -124,6 +125,20 @@ class OpportunityEngine:
                 for st in self._unlocked_shed_tiles(state):
                     tasks["drop"][st] = Task(
                         "DROP", target=st, priority=TaskPriority.LOW)
+
+        log({
+            "evt": "opportunities",
+            "day": state.day, "hour": state.hour, "step": state.step,
+            "groups": {
+                key: {
+                    "count": len(ts),
+                    "targets": [[x, y] for (x, y) in ts.keys()],
+                    "items": list({(t.action_type, t.item, t.crop, t.priority.name)
+                                   for t in ts.values()}),
+                }
+                for key, ts in tasks.items()
+            },
+        })
 
         return tasks
 

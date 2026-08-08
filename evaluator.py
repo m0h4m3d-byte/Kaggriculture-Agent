@@ -23,6 +23,7 @@ from task import Task
 from pathfinding import get_adjacent_positions, next_move_direction
 from economy import economy
 from livestock import livestock
+from telemetry import log
 
 PRIORITY_ORDER = (
     "water", "feed", "harvest", "harvest_animal", "collect",
@@ -44,6 +45,12 @@ class ActionEvaluator:
         actions: List[Optional[List[Any]]] = [None] * len(units)
         claimed = set()
 
+        log({
+            "evt": "turn",
+            "day": state.day, "hour": state.hour, "step": state.step,
+            "analyzer": dict(getattr(analyzer, "last", {}) or {}),
+        })
+
         # 1. Standing actions (no movement needed).
         for i, pos in enumerate(units):
             if pos in claimed:
@@ -52,6 +59,7 @@ class ActionEvaluator:
             if action is not None:
                 actions[i] = action
                 claimed.add(pos)
+                log({"evt": "stand", "unit": i, "pos": list(pos), "action": action})
 
         # 2. Assign the rest to the nearest unclaimed task, by priority.
         for key in PRIORITY_ORDER:
@@ -66,19 +74,54 @@ class ActionEvaluator:
                         state, pos, task_map, claimed, self._held(state, i))
                 else:
                     if not self._can_take(state, i, key):
+                        log({"evt": "blocked", "unit": i, "pos": list(pos),
+                             "key": key, "reason": "cannot_take"})
                         continue
                     target = self._nearest_unclaimed(state, pos, task_map, claimed)
                 if target is None:
                     continue
                 actions[i] = self._action_for(state, pos, target, task_map[target])
                 claimed.add(target)
+                dist = abs(target[0] - pos[0]) + abs(target[1] - pos[1])
+                log({"evt": "task", "unit": i, "pos": list(pos), "key": key,
+                     "target": list(target), "dist": dist, "action": actions[i],
+                     "priority": task_map[target].priority.name})
 
         # 3. Idle units PASS.
         for i in range(len(units)):
             if actions[i] is None:
+                pos = units[i]
                 actions[i] = ["PASS"]
+                log({"evt": "pass", "unit": i, "pos": list(pos),
+                     "reason": self._pass_reason(state, i, pos),
+                     "task_counts": {k: len(v) for k, v in tasks.items()}})
 
         return actions
+
+    def _pass_reason(self, state: GameState, i: int, pos: Position) -> str:
+        """Why a unit produced PASS this turn (analysis only, never used in
+        decision-making)."""
+        held = self._held(state, i)
+        tile = state.get_tile(*pos)
+        if self._holding_animal(held):
+            return "carrier_no_place_target"
+        if tile is None:
+            return "off_board"
+        if tile.is_locked:
+            return "on_locked_tile"
+        if tile.is_plant:
+            return "plant_no_need"
+        if tile.is_structure and tile.animal is None:
+            return "empty_structure_no_animal_held"
+        if tile.is_structure:
+            return "structure_no_need"
+        if tile.is_weed:
+            return "on_weed_no_dig_task"
+        if state.is_shed_adjacent(pos):
+            return "shed_nothing_to_fetch"
+        if tile.is_empty:
+            return "empty_tile_no_task"
+        return "no_task_reachable"
 
     def _held(self, state: GameState, i: int) -> Dict[str, int]:
         if i < len(state.inventories):
