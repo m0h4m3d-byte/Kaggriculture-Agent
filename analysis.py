@@ -9,6 +9,7 @@ from typing import Dict, Optional, Any
 from constants import DEFAULT_SEASON_DAYS
 from gamestate import GameState
 from economy import economy
+from livestock import livestock
 
 
 class WorldAnalyzer:
@@ -51,3 +52,7 @@ class WorldAnalyzer:
         if analysis["plants"] >= analysis["plant_capacity"]:
             return False
         return state.get_empty_count() > 0
+
+    def needed_structure(self, state: GameState) -> Optional[str]:
+        """The next structure type to build for an owned, unplaced animal."""
+        return livestock.needed_structure(state)

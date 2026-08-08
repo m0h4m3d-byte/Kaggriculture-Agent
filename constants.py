@@ -71,6 +71,35 @@ STRUCTURES = (
     PASTURE,
 )
 
+# Fixed market price to buy one animal (Object Types table).
+ANIMAL_COST = {
+    GOOSE: 300,
+    COW: 400,
+    SHEEP: 500,
+}
+
+# Which structure each animal needs.
+ANIMAL_STRUCTURE = {
+    GOOSE: COOP,
+    COW: PASTURE,
+    SHEEP: PASTURE,
+}
+
+# Which product each animal produces.
+ANIMAL_PRODUCT = {
+    GOOSE: EGG,
+    COW: MILK,
+    SHEEP: WOOL,
+}
+
+# Product base prices (used for sell timing on gluts).
+PRODUCT_BASE = {
+    EGG: 50,
+    MILK: 160,
+    WOOL: 200,
+    FERTILIZER: 100,
+}
+
 # ============================================================
 # Tile Types
 # ============================================================

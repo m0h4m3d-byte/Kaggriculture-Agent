@@ -15,10 +15,11 @@ silently dropped, so sells come first.
 from typing import Any, List
 
 from constants import (
-    WHEAT, DEFAULT_SEASON_DAYS,
+    WHEAT, DEFAULT_SEASON_DAYS, PRODUCT_BASE, ANIMAL_STRUCTURE, ANIMAL_COST,
 )
 from crop_lifecycle import CROP_CONFIGS
 from economy import economy, CAPS
+from livestock import livestock
 
 # Maximum farm hands at any time. Fib(6)=8, so hand #7 costs $8/day - still a
 # bargain, but beyond this the farm is usually land- or cash-limited anyway.
@@ -27,6 +28,11 @@ MAX_HANDS = 6
 SEED_ORDER_LIMIT = 10
 # Cash we never spend below so we can always fund seeds/hands.
 MIN_CASH_RESERVE = 200
+# Operating buffer we keep above before buying another animal, so crops and
+# feeding never starve on cash (animals must pay back before we expand).
+ANIMAL_CASH_BUFFER = 1200
+# Don't buy animals before day 1 so crops get established first.
+ANIMAL_START_DAY = 1
 # Land costs: NE, SW, SE (NW is free at start).
 LAND_COSTS = [1000, 2000, 4000]
 # Don't bother hiring or buying land this close to the end.
@@ -47,29 +53,48 @@ class MarketManager:
         orders: List[List[Any]] = []
         shed_total = sum(state.shed.values())
 
-        # 1. Sell decisions.
+        # 1. Sell decisions (reserve wheat needed to feed animals today).
+        carried_wheat = sum(inv.get(WHEAT, 0) for inv in state.inventories)
         for item, count in state.shed.items():
             if count <= 0:
                 continue
-            if self._should_sell(state, item, count, shed_total):
-                orders.append(["SELL", item, count])
+            sell_count = count
+            if item == WHEAT:
+                reserve = max(0, livestock.feed_demand(state) - carried_wheat)
+                sell_count = max(0, count - reserve)
+            if sell_count <= 0:
+                continue
+            if self._should_sell(state, item, sell_count, shed_total):
+                orders.append(["SELL", item, sell_count])
 
-        # 2. Hire.
+        # 2. Feed wheat (animals must eat daily).
+        feed = self._feed_wheat_order(state)
+        if feed is not None:
+            orders.append(feed)
+
+        # 3. Buy animals up to the planned portfolio.
+        animal = self._animal_order(state)
+        if animal is not None:
+            orders.append(animal)
+
+        # 4. Hire.
         if self._should_hire(state):
             orders.append(["HIRE"])
 
-        # 3. Buy land.
+        # 5. Buy land.
         if self._should_buy_land(state):
             orders.append(["BUY_LAND"])
 
-        # 4. Buy seeds for the best viable crop.
+        # 6. Buy seeds for the best viable crop.
         orders.extend(self._seed_orders(state))
 
         return orders
 
     def _base_price(self, item: str) -> Any:
         config = CROP_CONFIGS.get(item)
-        return config.base_price if config else None
+        if config is not None:
+            return config.base_price
+        return PRODUCT_BASE.get(item)
 
     def _should_sell(self, state, item: str, count: int, shed_total: int) -> bool:
         price = state.get_price(item)
@@ -124,6 +149,39 @@ class MarketManager:
         # Keep a comfortable buffer after the purchase so seed/hire spending is
         # never starved (delays the buy until the first melon payout typically).
         return state.money >= land_cost + 1000
+
+    def _feed_wheat_order(self, state) -> List[List[Any]]:
+        """Buy wheat to cover today's remaining animal feeding, if short."""
+        demand = livestock.feed_demand(state)
+        if demand <= 0:
+            return None
+        shed_wheat = state.get_shed_count(WHEAT)
+        carried = sum(inv.get(WHEAT, 0) for inv in state.inventories)
+        if shed_wheat + carried >= demand:
+            return None
+        amount = min(demand - shed_wheat, 20)
+        price = state.get_price(WHEAT) or 1
+        cost = amount * price
+        if state.money < cost + MIN_CASH_RESERVE:
+            return None
+        return ["BUY_PRODUCT", WHEAT, amount]
+
+    def _animal_order(self, state) -> List[List[Any]]:
+        """Buy the next planned animal, if we can afford it and it has a home."""
+        if state.day < ANIMAL_START_DAY:
+            return None
+        animal = livestock.next_to_buy(state, state.money - MIN_CASH_RESERVE)
+        if animal is None:
+            return None
+        # Keep a comfortable operating buffer so crops/feeding never starve.
+        if state.money < ANIMAL_COST[animal] + ANIMAL_CASH_BUFFER:
+            return None
+        # Only buy if a structure exists or can be built (empty tile available).
+        empty_structs = livestock.empty_structures(state)
+        structure = ANIMAL_STRUCTURE[animal]
+        if empty_structs.get(structure, 0) <= 0 and state.get_empty_count() <= 0:
+            return None
+        return ["BUY_ANIMAL", animal, 1]
 
     def _seed_orders(self, state) -> List[List[Any]]:
         crop = economy.best_crop(state)

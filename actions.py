@@ -37,6 +37,20 @@ class ActionBuilder:
             return ["DROP"]
         if action_type == "DIG":
             return ["DIG"]
+        if action_type == "FEED":
+            return ["FEED"]
+        if action_type == "CARE":
+            return ["CARE"]
+        if action_type == "COLLECT_FERTILIZER":
+            return ["COLLECT_FERTILIZER"]
+        if action_type == "PICKUP":
+            return ["PICKUP", task.item] if task.item else ["PICKUP"]
+        if action_type == "PLACE":
+            return ["PLACE", task.item] if task.item else ["PLACE"]
+        if action_type == "BUILD_COOP":
+            return ["BUILD_COOP"]
+        if action_type == "BUILD_PASTURE":
+            return ["BUILD_PASTURE"]
         # "MOVE_TO" is resolved to an actual direction by main.py; any
         # unresolved task degrades to PASS rather than a broken action.
         return ["PASS"]
