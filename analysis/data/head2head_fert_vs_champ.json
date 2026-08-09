@@ -1,0 +1,413 @@
+{
+ "games": [
+  {
+   "candidate": "fert_timing",
+   "opponent": "",
+   "seed": 0,
+   "reward_p0": 35758.0,
+   "reward_p1": 32885.0,
+   "outcome": "p0",
+   "margin": 2873.0,
+   "liquidation_p0": 0,
+   "liquidation_p1": 0,
+   "avg_sell_p0": {
+    "MELON": 147.3,
+    "WHEAT": 44.3,
+    "FERTILIZER": 81.4,
+    "EGG": 57.7,
+    "MILK": 300.0,
+    "STRAWBERRY": 287.8
+   },
+   "starv_p0": {
+    "escapes_mid": 2,
+    "escapes_late": 7,
+    "unfed_days": 480,
+    "max_unfed": 1
+   },
+   "starv_p1": {
+    "escapes_mid": 1,
+    "escapes_late": 7,
+    "unfed_days": 480,
+    "max_unfed": 1
+   }
+  },
+  {
+   "candidate": "fert_timing",
+   "opponent": "",
+   "seed": 1,
+   "reward_p0": 39281.0,
+   "reward_p1": 38937.0,
+   "outcome": "p0",
+   "margin": 344.0,
+   "liquidation_p0": 53,
+   "liquidation_p1": 0,
+   "avg_sell_p0": {
+    "MELON": 148.2,
+    "WHEAT": 42.6,
+    "FERTILIZER": 81.4,
+    "EGG": 48.8,
+    "STRAWBERRY": 289.2,
+    "MILK": 312.3
+   },
+   "starv_p0": {
+    "escapes_mid": 7,
+    "escapes_late": 4,
+    "unfed_days": 552,
+    "max_unfed": 1
+   },
+   "starv_p1": {
+    "escapes_mid": 7,
+    "escapes_late": 6,
+    "unfed_days": 456,
+    "max_unfed": 1
+   }
+  },
+  {
+   "candidate": "fert_timing",
+   "opponent": "",
+   "seed": 2,
+   "reward_p0": 35357.0,
+   "reward_p1": 38446.0,
+   "outcome": "p1",
+   "margin": 3089.0,
+   "liquidation_p0": 0,
+   "liquidation_p1": 0,
+   "avg_sell_p0": {
+    "MELON": 148.2,
+    "WHEAT": 43.0,
+    "FERTILIZER": 83.4,
+    "EGG": 52.7,
+    "STRAWBERRY": 259.8,
+    "MILK": 301.1
+   },
+   "starv_p0": {
+    "escapes_mid": 9,
+    "escapes_late": 4,
+    "unfed_days": 528,
+    "max_unfed": 1
+   },
+   "starv_p1": {
+    "escapes_mid": 6,
+    "escapes_late": 7,
+    "unfed_days": 504,
+    "max_unfed": 1
+   }
+  },
+  {
+   "candidate": "fert_timing",
+   "opponent": "",
+   "seed": 3,
+   "reward_p0": 37905.0,
+   "reward_p1": 35726.0,
+   "outcome": "p0",
+   "margin": 2179.0,
+   "liquidation_p0": 0,
+   "liquidation_p1": 0,
+   "avg_sell_p0": {
+    "MELON": 147.3,
+    "WHEAT": 43.6,
+    "FERTILIZER": 81.5,
+    "EGG": 58.9,
+    "MILK": 312.6,
+    "STRAWBERRY": 293.7
+   },
+   "starv_p0": {
+    "escapes_mid": 2,
+    "escapes_late": 6,
+    "unfed_days": 432,
+    "max_unfed": 1
+   },
+   "starv_p1": {
+    "escapes_mid": 2,
+    "escapes_late": 6,
+    "unfed_days": 456,
+    "max_unfed": 1
+   }
+  },
+  {
+   "candidate": "fert_timing",
+   "opponent": "",
+   "seed": 4,
+   "reward_p0": 39735.0,
+   "reward_p1": 39533.0,
+   "outcome": "p0",
+   "margin": 202.0,
+   "liquidation_p0": 0,
+   "liquidation_p1": 0,
+   "avg_sell_p0": {
+    "MELON": 148.2,
+    "WHEAT": 43.1,
+    "FERTILIZER": 79.9,
+    "EGG": 54.3,
+    "STRAWBERRY": 303.4,
+    "MILK": 319.2
+   },
+   "starv_p0": {
+    "escapes_mid": 7,
+    "escapes_late": 6,
+    "unfed_days": 504,
+    "max_unfed": 1
+   },
+   "starv_p1": {
+    "escapes_mid": 6,
+    "escapes_late": 7,
+    "unfed_days": 480,
+    "max_unfed": 1
+   }
+  },
+  {
+   "candidate": "fert_timing",
+   "opponent": "",
+   "seed": 5,
+   "reward_p0": 38347.0,
+   "reward_p1": 38422.0,
+   "outcome": "p1",
+   "margin": 75.0,
+   "liquidation_p0": 54,
+   "liquidation_p1": 0,
+   "avg_sell_p0": {
+    "MELON": 148.2,
+    "WHEAT": 44.2,
+    "FERTILIZER": 82.3,
+    "EGG": 62.7,
+    "STRAWBERRY": 269.2,
+    "MILK": 276.6
+   },
+   "starv_p0": {
+    "escapes_mid": 7,
+    "escapes_late": 4,
+    "unfed_days": 552,
+    "max_unfed": 1
+   },
+   "starv_p1": {
+    "escapes_mid": 7,
+    "escapes_late": 6,
+    "unfed_days": 576,
+    "max_unfed": 1
+   }
+  },
+  {
+   "candidate": "fert_timing",
+   "opponent": "",
+   "seed": 6,
+   "reward_p0": 38262.0,
+   "reward_p1": 38504.0,
+   "outcome": "p1",
+   "margin": 242.0,
+   "liquidation_p0": 106,
+   "liquidation_p1": 0,
+   "avg_sell_p0": {
+    "MELON": 148.2,
+    "WHEAT": 42.8,
+    "FERTILIZER": 78.7,
+    "EGG": 55.5,
+    "STRAWBERRY": 277.3,
+    "MILK": 286.2
+   },
+   "starv_p0": {
+    "escapes_mid": 6,
+    "escapes_late": 5,
+    "unfed_days": 576,
+    "max_unfed": 1
+   },
+   "starv_p1": {
+    "escapes_mid": 7,
+    "escapes_late": 6,
+    "unfed_days": 456,
+    "max_unfed": 1
+   }
+  },
+  {
+   "candidate": "fert_timing",
+   "opponent": "",
+   "seed": 7,
+   "reward_p0": 39033.0,
+   "reward_p1": 38423.0,
+   "outcome": "p0",
+   "margin": 610.0,
+   "liquidation_p0": 0,
+   "liquidation_p1": 0,
+   "avg_sell_p0": {
+    "MELON": 148.2,
+    "WHEAT": 39.9,
+    "FERTILIZER": 81.1,
+    "EGG": 56.6,
+    "STRAWBERRY": 266.7,
+    "MILK": 302.8
+   },
+   "starv_p0": {
+    "escapes_mid": 8,
+    "escapes_late": 4,
+    "unfed_days": 504,
+    "max_unfed": 1
+   },
+   "starv_p1": {
+    "escapes_mid": 6,
+    "escapes_late": 7,
+    "unfed_days": 480,
+    "max_unfed": 1
+   }
+  },
+  {
+   "candidate": "fert_timing",
+   "opponent": "",
+   "seed": 8,
+   "reward_p0": 38049.0,
+   "reward_p1": 39440.0,
+   "outcome": "p1",
+   "margin": 1391.0,
+   "liquidation_p0": 110,
+   "liquidation_p1": 0,
+   "avg_sell_p0": {
+    "MELON": 148.2,
+    "WHEAT": 45.4,
+    "FERTILIZER": 80.7,
+    "EGG": 58.8,
+    "STRAWBERRY": 291.7,
+    "MILK": 301.6
+   },
+   "starv_p0": {
+    "escapes_mid": 6,
+    "escapes_late": 5,
+    "unfed_days": 528,
+    "max_unfed": 1
+   },
+   "starv_p1": {
+    "escapes_mid": 7,
+    "escapes_late": 6,
+    "unfed_days": 456,
+    "max_unfed": 1
+   }
+  },
+  {
+   "candidate": "fert_timing",
+   "opponent": "",
+   "seed": 9,
+   "reward_p0": 32014.0,
+   "reward_p1": 33471.0,
+   "outcome": "p1",
+   "margin": 1457.0,
+   "liquidation_p0": 0,
+   "liquidation_p1": 0,
+   "avg_sell_p0": {
+    "MELON": 148.1,
+    "WHEAT": 40.2,
+    "FERTILIZER": 80.2,
+    "EGG": 55.4,
+    "MILK": 291.6
+   },
+   "starv_p0": {
+    "escapes_mid": 3,
+    "escapes_late": 6,
+    "unfed_days": 456,
+    "max_unfed": 1
+   },
+   "starv_p1": {
+    "escapes_mid": 3,
+    "escapes_late": 6,
+    "unfed_days": 480,
+    "max_unfed": 1
+   }
+  },
+  {
+   "candidate": "fert_timing",
+   "opponent": "",
+   "seed": 10,
+   "reward_p0": 38056.0,
+   "reward_p1": 35536.0,
+   "outcome": "p0",
+   "margin": 2520.0,
+   "liquidation_p0": 52,
+   "liquidation_p1": 0,
+   "avg_sell_p0": {
+    "MELON": 148.2,
+    "WHEAT": 42.6,
+    "FERTILIZER": 79.6,
+    "EGG": 56.7,
+    "STRAWBERRY": 275.4,
+    "MILK": 279.7
+   },
+   "starv_p0": {
+    "escapes_mid": 7,
+    "escapes_late": 4,
+    "unfed_days": 552,
+    "max_unfed": 1
+   },
+   "starv_p1": {
+    "escapes_mid": 5,
+    "escapes_late": 6,
+    "unfed_days": 576,
+    "max_unfed": 1
+   }
+  },
+  {
+   "candidate": "fert_timing",
+   "opponent": "",
+   "seed": 11,
+   "reward_p0": 35158.0,
+   "reward_p1": 32519.0,
+   "outcome": "p0",
+   "margin": 2639.0,
+   "liquidation_p0": 52,
+   "liquidation_p1": 52,
+   "avg_sell_p0": {
+    "MELON": 148.2,
+    "WHEAT": 43.4,
+    "FERTILIZER": 79.9,
+    "EGG": 56.5,
+    "MILK": 299.8,
+    "STRAWBERRY": 285.9
+   },
+   "starv_p0": {
+    "escapes_mid": 0,
+    "escapes_late": 7,
+    "unfed_days": 408,
+    "max_unfed": 1
+   },
+   "starv_p1": {
+    "escapes_mid": 1,
+    "escapes_late": 8,
+    "unfed_days": 552,
+    "max_unfed": 1
+   }
+  }
+ ],
+ "summary": {
+  "games": 12,
+  "wins": 7,
+  "losses": 5,
+  "ties": 0,
+  "win_rate": 0.5833333333333334,
+  "loss_rate": 0.4166666666666667,
+  "avg_money_p0": 37246.25,
+  "avg_money_p1": 36820.166666666664,
+  "median_money_p0": 38052.5,
+  "min_money_p0": 32014.0,
+  "max_money_p0": 39735.0,
+  "std_money_p0": 2141.3662743289233,
+  "p10_money_p0": 32014.0,
+  "avg_margin": 1468.4166666666667,
+  "avg_winning_margin": 1623.857142857143,
+  "avg_liquidation_p0": 35.583333333333336,
+  "avg_liquidation_p1": 4.333333333333333,
+  "avg_sell_p0": {
+   "MELON": 148.0,
+   "EGG": 56.2,
+   "MILK": 298.6,
+   "WHEAT": 42.9,
+   "FERTILIZER": 80.8
+  },
+  "starv_p0": {
+   "escapes_mid": 5.333333333333333,
+   "escapes_late": 5.166666666666667,
+   "unfed_days": 506,
+   "max_unfed": 1
+  },
+  "starv_p1": {
+   "escapes_mid": 4.833333333333333,
+   "escapes_late": 6.5,
+   "unfed_days": 496,
+   "max_unfed": 1
+  }
+ }
+}

@@ -41,6 +41,50 @@ from kaggle_environments import make
 from run_ablation import apply_variant, restore_variant, fast_ledger
 
 
+def scan_starvation(steps):
+    """Per-player starvation telemetry from step observations.
+
+    Returns for each player:
+      escapes_mid   - animals lost to 2+ consecutive unfed days before day 27
+                      (genuine starvation cascades)
+      escapes_late  - animals lost in the final 3 days (season wind-down)
+      unfed_days    - animal-days where consecutive_unfed >= 1
+      max_unfed     - worst unfed streak seen (2 = escape point)
+    """
+    counts = {}
+    prev_animals = [{}, {}]
+    for st in steps:
+        day = st[0]["observation"]["day"]
+        for pid in range(2):
+            farm = st[pid]["observation"]["farms"][pid]
+            tiles = farm["tiles"]
+            cur = {}
+            for y, row in enumerate(tiles):
+                for x, tile in enumerate(row):
+                    if isinstance(tile, dict) and "animal" in tile:
+                        cur[(y, x)] = tile
+            info = counts.setdefault(pid, {
+                "escapes_mid": 0, "escapes_late": 0, "unfed_days": 0,
+                "max_unfed": 0})
+            prev = prev_animals[pid]
+            for key in list(prev):
+                if key not in cur:
+                    t = tiles[key[0]][key[1]]
+                    if isinstance(t, dict) and t.get("kind", "").startswith(("COOP", "PASTURE")):
+                        late = day >= 27
+                        info["escapes_late" if late else "escapes_mid"] += 1
+                    elif t is None:
+                        info["escapes_mid"] += 1  # structure lost entirely
+            for key, t in cur.items():
+                unfed = t.get("consecutive_unfed", 0)
+                if unfed > 0:
+                    info["unfed_days"] += 1
+                if unfed > info["max_unfed"]:
+                    info["max_unfed"] = unfed
+            prev_animals[pid] = cur
+    return counts
+
+
 def play(candidate: str, opponent: str, seed: int):
     """One 720-turn game: candidate (p0) vs opponent (p1). Returns metrics."""
     from main import agent_function
@@ -85,12 +129,15 @@ def play(candidate: str, opponent: str, seed: int):
             sell_cnt[r["item"]] = sell_cnt.get(r["item"], 0) + 1
     avg_sell_p0 = {k: round(sell_sum[k] / sell_cnt[k], 1) for k in sell_cnt}
 
+    starv = scan_starvation(steps)
+
     return {
         "candidate": candidate, "opponent": opponent, "seed": seed,
         "reward_p0": r0, "reward_p1": r1, "outcome": outcome,
         "margin": abs(r0 - r1),
         "liquidation_p0": liq0, "liquidation_p1": liq1,
         "avg_sell_p0": avg_sell_p0,
+        "starv_p0": starv.get(0, {}), "starv_p1": starv.get(1, {}),
     }
 
 
@@ -119,11 +166,16 @@ def aggregate(results):
         "min_money_p0": min(r0) if r0 else 0.0,
         "max_money_p0": max(r0) if r0 else 0.0,
         "std_money_p0": statistics.pstdev(r0) if n > 1 else 0.0,
+        "p10_money_p0": sorted(r0)[int(round(0.1 * n)) - 1] if n > 9 else 0.0,
         "avg_margin": statistics.mean(margins) if margins else 0.0,
         "avg_winning_margin": statistics.mean(win_margins) if win_margins else 0.0,
         "avg_liquidation_p0": statistics.mean(r["liquidation_p0"] for r in results),
         "avg_liquidation_p1": statistics.mean(r["liquidation_p1"] for r in results),
         "avg_sell_p0": avg_sell,
+        "starv_p0": {k: statistics.mean([g["starv_p0"].get(k, 0) for g in results])
+                     for k in ("escapes_mid", "escapes_late", "unfed_days", "max_unfed")},
+        "starv_p1": {k: statistics.mean([g["starv_p1"].get(k, 0) for g in results])
+                     for k in ("escapes_mid", "escapes_late", "unfed_days", "max_unfed")},
     }
 
 
