@@ -1,15 +1,23 @@
 """
 telemetry.py - Optional, behavior-neutral decision logging for offline analysis.
 
-OFF by default (LOG_ENABLED=False). When an analysis harness enables it, the
-evaluator and opportunity engine append compact records of every decision
-(chosen task, rejected groups, PASS reasons, movement targets) to LOG_BUFFER.
+OFF by default (LOG_ENABLED=False). Enable via the env var KAGG_TELEMETRY=1
+(before any agent import) or by calling set_enabled(True) at runtime. When
+enabled, the evaluator, opportunity engine, and market manager append compact
+records of every decision to LOG_BUFFER.
 
 Nothing here can change agent decisions: the hooks only ever call .append().
 """
 
-LOG_ENABLED = False
+import os
+
+LOG_ENABLED = os.environ.get("KAGG_TELEMETRY", "") == "1"
 LOG_BUFFER = []
+
+
+def set_enabled(enabled: bool) -> None:
+    global LOG_ENABLED
+    LOG_ENABLED = bool(enabled)
 
 
 def log(entry) -> None:

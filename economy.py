@@ -31,11 +31,13 @@ STABILITY: Dict[str, float] = {
 # Hard cap on concurrent plants per risky crop (glut control). Wheat uncapped.
 # CHAMP_26 ablation winner: melon cap 3 -> 26 (price decays gently at scale),
 # strawberry 4 -> 8, tomato 6 -> 8.
+# self-play optimum (G2C8 portfolio): melon cap 26 -> 8 wins over 26/10/6/5
+# (5=44.7k, 6=50.3k, 8=53.7k peak, 10=48.4k, 26=49.0k on seeds 0-5).
 CAPS: Dict[str, int] = {
     CARROT: 12,
     TOMATO: 8,
     STRAWBERRY: 8,
-    MELON: 26,
+    MELON: 8,
 }
 
 # A non-wheat crop must beat wheat's expected profit/tile-day by this margin.

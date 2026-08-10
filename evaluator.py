@@ -47,6 +47,7 @@ class ActionEvaluator:
 
         log({
             "evt": "turn",
+            "player": state.player,
             "day": state.day, "hour": state.hour, "step": state.step,
             "analyzer": dict(getattr(analyzer, "last", {}) or {}),
         })
@@ -59,7 +60,7 @@ class ActionEvaluator:
             if action is not None:
                 actions[i] = action
                 claimed.add(pos)
-                log({"evt": "stand", "unit": i, "pos": list(pos), "action": action})
+                log({"evt": "stand", "player": state.player, "unit": i, "pos": list(pos), "action": action})
 
         # 2. Assign the rest to the nearest unclaimed task, by priority.
         for key in PRIORITY_ORDER:
@@ -74,7 +75,7 @@ class ActionEvaluator:
                         state, pos, task_map, claimed, self._held(state, i))
                 else:
                     if not self._can_take(state, i, key):
-                        log({"evt": "blocked", "unit": i, "pos": list(pos),
+                        log({"evt": "blocked", "player": state.player, "unit": i, "pos": list(pos),
                              "key": key, "reason": "cannot_take"})
                         continue
                     target = self._nearest_unclaimed(state, pos, task_map, claimed)
@@ -83,7 +84,7 @@ class ActionEvaluator:
                 actions[i] = self._action_for(state, pos, target, task_map[target])
                 claimed.add(target)
                 dist = abs(target[0] - pos[0]) + abs(target[1] - pos[1])
-                log({"evt": "task", "unit": i, "pos": list(pos), "key": key,
+                log({"evt": "task", "player": state.player, "unit": i, "pos": list(pos), "key": key,
                      "target": list(target), "dist": dist, "action": actions[i],
                      "priority": task_map[target].priority.name})
 
@@ -92,7 +93,7 @@ class ActionEvaluator:
             if actions[i] is None:
                 pos = units[i]
                 actions[i] = ["PASS"]
-                log({"evt": "pass", "unit": i, "pos": list(pos),
+                log({"evt": "pass", "player": state.player, "unit": i, "pos": list(pos),
                      "reason": self._pass_reason(state, i, pos),
                      "task_counts": {k: len(v) for k, v in tasks.items()}})
 

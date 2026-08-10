@@ -25,12 +25,19 @@ from constants import (
 )
 from gamestate import GameState
 
-# Cap concurrent animals per type so product prices hold near base. These
-# correspond to each product's market capacity T (T/24 days of steady output):
-#   egg   T=332 -> ~13.8/day  -> 6 geese at 2/day = 12/day
-#   milk  T=122 -> ~5.1/day   -> 3 cows  at 1.5/day = 4.5/day
-#   wool  T=105 -> ~4.4/day   -> sheep excluded (negative ROI vs feed+labor)
-ANIMAL_CAPS: Dict[str, int] = {GOOSE: 6, COW: 3, SHEEP: 0}
+# Cap concurrent animals per type. The old caps were set from each product's
+# market capacity T (milk T=122 -> 3 cows), but that reasoning is WRONG: milk
+# starts at I0=10000 and town drains it steadily, so realized milk stays ~$270
+# (1.7x base $160) even when both seats more than double production (~200
+# milk/season total). The real binding constraint is feeding throughput, not
+# market capacity - so the portfolio should favor the highest-ROI animal that
+# feeding can sustain. Cows (~$270/2 + $67 fert per day) beat geese (~$57 egg)
+# and are much less price-sensitive than eggs. G2C8 (2 geese + 8 cow cap)
+# validated in self-play: +$8.3k/game vs the old G6C3 on 18 seeds, 18/18 wins.
+#   egg   T=332 (linear, gentle slope) -> price ~stable, low ROI per animal
+#   milk  T=122 but huge I0 headroom   -> ~$270 until ~9 cows/seat, best ROI
+#   wool  T=105                        -> sheep excluded (negative ROI)
+ANIMAL_CAPS: Dict[str, int] = {GOOSE: 2, COW: 8, SHEEP: 0}
 
 # Steady-state units per day WITH daily CARE (base 1 + banked care bonus on
 # the next production tick). Egg 2/day, cow 3 per 2 days, sheep 4 per 3 days.

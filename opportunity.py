@@ -128,6 +128,7 @@ class OpportunityEngine:
 
         log({
             "evt": "opportunities",
+            "player": state.player,
             "day": state.day, "hour": state.hour, "step": state.step,
             "groups": {
                 key: {

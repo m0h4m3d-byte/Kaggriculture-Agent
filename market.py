@@ -20,6 +20,7 @@ from constants import (
 from crop_lifecycle import CROP_CONFIGS
 from economy import economy, CAPS
 from livestock import livestock
+from telemetry import log
 
 # Maximum farm hands at any time. Fib(8)=21, so hand #8 costs $21/day - still a
 # bargain, and the extra ~29% labor wins the shared-market volume race net of
@@ -35,10 +36,25 @@ MIN_CASH_RESERVE = 200
 ANIMAL_CASH_BUFFER = 1200
 # Don't buy animals before day 1 so crops get established first.
 ANIMAL_START_DAY = 1
+# ===== Sell behavior =====
+# Step 1 (sell scheduler v1: per-turn premium caps + hold-below-ratio) was
+# gate-tested and REFUTED: it regressed self-play reward (~31.9k vs the
+# champion's ~37.6k) and lost head-to-head (~33.9k vs ~45.3k). The champion
+# already sells premium goods at the peak (melon day 10 @ $278), and holding
+# into a structurally glutted market (melon demand ~140/season vs ~200 supply)
+# only fills the shed. Sell logic therefore stays the champion behavior; the
+# sell path is factored into _sell_orders so future experiments can patch it.
 # Land costs: NE, SW, SE (NW is free at start).
 LAND_COSTS = [1000, 2000, 4000]
-# Don't bother hiring or buying land this close to the end.
-HIRE_CUTOFF_DAY = DEFAULT_SEASON_DAYS - 5
+# Hands stay profitable through the final days: existing late crops (strawberry
+# sells at $280-310, wheat at $50) and animals still need daily watering and
+# collecting, while hand #8 costs only $21/day. Step 2 gate: hiring past day 25
+# (the old cutoff) wins 24/24 head-to-head and +7.5-8.5k/seat under BOTH
+# townCenterSellInterval 12 and 24 (24 is the competition config). The old
+# cutoff left the late strawberry/wheat crop to rot with only the farmer to tend it.
+# The "is there still work" guard below (empty>2 or plants>=10) still stops
+# pointless hires on a fully harvested farm.
+HIRE_CUTOFF_DAY = DEFAULT_SEASON_DAYS
 LAND_CUTOFF_DAY = DEFAULT_SEASON_DAYS - 10
 
 
@@ -57,17 +73,7 @@ class MarketManager:
 
         # 1. Sell decisions (reserve wheat needed to feed animals today).
         carried_wheat = sum(inv.get(WHEAT, 0) for inv in state.inventories)
-        for item, count in state.shed.items():
-            if count <= 0:
-                continue
-            sell_count = count
-            if item == WHEAT:
-                reserve = max(0, livestock.feed_demand(state) - carried_wheat)
-                sell_count = max(0, count - reserve)
-            if sell_count <= 0:
-                continue
-            if self._should_sell(state, item, sell_count, shed_total):
-                orders.append(["SELL", item, sell_count])
+        orders.extend(self._sell_orders(state, shed_total, carried_wheat))
 
         # 2. Feed wheat (animals must eat daily).
         feed = self._feed_wheat_order(state)
@@ -90,6 +96,34 @@ class MarketManager:
         # 6. Buy seeds for the best viable crop.
         orders.extend(self._seed_orders(state))
 
+        log({
+            "evt": "orders",
+            "player": state.player,
+            "step": state.step, "day": state.day, "hour": state.hour,
+            "orders": [list(o) for o in orders],
+            "prices": dict(state.prices),
+            "money": state.money,
+            "shed": dict(state.shed),
+        })
+
+        return orders
+
+    def _sell_orders(self, state, shed_total, carried_wheat) -> List[List[Any]]:
+        """Build SELL orders (champion behavior: one full-count order per item
+        whenever the _should_sell gate passes). Factored out of get_orders so
+        sell experiments can monkeypatch a single method."""
+        orders: List[List[Any]] = []
+        for item, count in state.shed.items():
+            if count <= 0:
+                continue
+            sell_count = count
+            if item == WHEAT:
+                reserve = max(0, livestock.feed_demand(state) - carried_wheat)
+                sell_count = max(0, count - reserve)
+            if sell_count <= 0:
+                continue
+            if self._should_sell(state, item, sell_count, shed_total):
+                orders.append(["SELL", item, sell_count])
         return orders
 
     def _base_price(self, item: str) -> Any:
