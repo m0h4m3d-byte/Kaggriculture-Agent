@@ -15,17 +15,22 @@ silently dropped, so sells come first.
 from typing import Any, List
 
 from constants import (
-    WHEAT, DEFAULT_SEASON_DAYS, PRODUCT_BASE, ANIMAL_STRUCTURE, ANIMAL_COST,
+    WHEAT, FERTILIZER, DEFAULT_SEASON_DAYS, PRODUCT_BASE, ANIMAL_STRUCTURE,
+    ANIMAL_COST,
 )
 from crop_lifecycle import CROP_CONFIGS
 from economy import economy, CAPS
 from livestock import livestock
+import evaluator
 from telemetry import log
 
 # Maximum farm hands at any time. Fib(8)=21, so hand #8 costs $21/day - still a
 # bargain, and the extra ~29% labor wins the shared-market volume race net of
 # hire cost. CHAMP_27 ablation: 8 hands beat CHAMP_26 (6 hands) 48-0 head-to-head
 # with +12k margin and +4.6% solo profit; 10 hands regress (hire cost > value).
+# EXPERIMENT (1.32.6 engine, 2026-08): strawberry 24 + hands 12 REGRESSED to
+# $44,917 - early hiring starves cash (worst bottom $9) before melon payouts;
+# without the cash cycle the whole system stalls. Best measured: MAX_HANDS 8.
 MAX_HANDS = 8
 # Max seeds bought per turn (market orders are limited).
 SEED_ORDER_LIMIT = 10
@@ -119,6 +124,12 @@ class MarketManager:
             sell_count = count
             if item == WHEAT:
                 reserve = max(0, livestock.feed_demand(state) - carried_wheat)
+                sell_count = max(0, count - reserve)
+            if item == FERTILIZER:
+                # Hold back what fertilizing the strawberry/tomato beds needs;
+                # sell the surplus (FERTILIZE doubles the next watered
+                # production - worth far more than the fertilizer's sale price).
+                reserve = economy.fertilizer_demand(state) if evaluator.FERTILIZE_ENABLED else 0
                 sell_count = max(0, count - reserve)
             if sell_count <= 0:
                 continue

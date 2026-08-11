@@ -8,7 +8,7 @@ Rules:
      structure placement, shed errands).
   2. Remaining units are assigned to the nearest unclaimed task in priority
      order: water > feed > harvest > harvest_animal > collect > care >
-     pickup > place > build > plant > drop.
+     fertilize > pickup > place > build > plant > drop.
   3. Constrained tasks only go to units that can perform them (FEED requires
      carrying wheat; PLACE requires holding the matching animal).
   4. Tiles are claimed per-turn so two units never chase the same target.
@@ -17,7 +17,7 @@ Rules:
 from collections import deque
 from typing import Any, Dict, List, Optional, Tuple
 
-from constants import ANIMALS, ANIMAL_STRUCTURE, WHEAT
+from constants import ANIMALS, ANIMAL_STRUCTURE, WHEAT, FERTILIZER
 from gamestate import GameState, Position
 from task import Task
 from pathfinding import get_adjacent_positions, next_move_direction
@@ -27,11 +27,15 @@ from telemetry import log
 
 PRIORITY_ORDER = (
     "water", "feed", "harvest", "harvest_animal", "collect",
-    "care", "pickup", "place", "build", "plant", "drop",
+    "care", "fertilize", "pickup", "place", "build", "plant", "drop",
 )
 
 # Loaded enough that a unit should bank produce before doing anything else.
 DROP_INVENTORY_THRESHOLD = 25
+
+# A/B ablation switch: set False to reproduce pre-FERTILIZE CHAMP_28 behavior
+# (no fertilize tasks, no standing FERTILIZE, no fertilizer reserve).
+FERTILIZE_ENABLED = True
 
 
 class ActionEvaluator:
@@ -136,6 +140,14 @@ class ActionEvaluator:
             return key == "place"
         if key == "feed":
             return held.get(WHEAT, 0) > 0
+        # Dedicated feeder: while animals still need feeding today, a unit that
+        # holds feed wheat is reserved for feeding (and delivering animals) -
+        # otherwise higher-priority water tasks steal the wheat carriers and
+        # the herd goes unfed (feeding gaps were the #1 herd leak).
+        if held.get(WHEAT, 0) > 0 and livestock.feed_demand(state) > 0:
+            return key == "place"
+        if key == "fertilize":
+            return held.get(FERTILIZER, 0) > 0
         return True
 
     @staticmethod
@@ -161,6 +173,9 @@ class ActionEvaluator:
                 return ["HARVEST"]
             if not tile.watered_today:
                 return ["WATER"]
+            if FERTILIZE_ENABLED and held.get(FERTILIZER, 0) > 0 \
+                    and economy.fertilize_eligible(state, tile):
+                return ["FERTILIZE"]
             return None
 
         # ---- Animal structures ----
@@ -206,6 +221,10 @@ class ActionEvaluator:
                     already_carried = livestock.owned_carried(state).get(a, 0)
                     if empty_home > already_carried:
                         return ["PICKUP", a]
+            if held.get(FERTILIZER, 0) == 0 \
+                    and economy.fertilizer_demand(state) > 0 \
+                    and state.get_shed_count(FERTILIZER) > 0:
+                return ["PICKUP", FERTILIZER, 4]
             if held.get(WHEAT, 0) == 0 and livestock.feed_demand(state) > 0 \
                     and state.get_shed_count(WHEAT) > 0:
                 return ["PICKUP", WHEAT]
@@ -295,6 +314,8 @@ class ActionEvaluator:
                 return ["CARE"]
             if t == "COLLECT_FERTILIZER":
                 return ["COLLECT_FERTILIZER"]
+            if t == "FERTILIZE":
+                return ["FERTILIZE"]
             if t == "PICKUP":
                 return ["PICKUP", task.item] if task.item else ["PASS"]
             if t == "PLACE":

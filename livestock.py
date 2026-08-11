@@ -37,6 +37,14 @@ from gamestate import GameState
 #   egg   T=332 (linear, gentle slope) -> price ~stable, low ROI per animal
 #   milk  T=122 but huge I0 headroom   -> ~$270 until ~9 cows/seat, best ROI
 #   wool  T=105                        -> sheep excluded (negative ROI)
+# EXPERIMENT (1.32.6 engine, 2026-08): top teams run 9 sheep + 8 cows and ZERO
+# geese. Engine change: town center no longer scales demand x2/x4 late, so milk
+# realized dropped to ~135% of base and shops (drawn WITH replacement, up to 8
+# instances) carry most of the late demand. G0C8S6 measured on 32 seeds:
+# $47,089 vs $48,782 baseline - small REGRESSION. Wool added +$4,600/seat but
+# feeding gaps rose (93) and the extra cows milked more into a softer market
+# (milk 118% of base). REVERTED - feeding throughput must be fixed first;
+# sheep are re-testable once feeding is reliable.
 ANIMAL_CAPS: Dict[str, int] = {GOOSE: 2, COW: 8, SHEEP: 0}
 
 # Steady-state units per day WITH daily CARE (base 1 + banked care bonus on

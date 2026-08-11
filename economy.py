@@ -33,6 +33,14 @@ STABILITY: Dict[str, float] = {
 # strawberry 4 -> 8, tomato 6 -> 8.
 # self-play optimum (G2C8 portfolio): melon cap 26 -> 8 wins over 26/10/6/5
 # (5=44.7k, 6=50.3k, 8=53.7k peak, 10=48.4k, 26=49.0k on seeds 0-5).
+# EXPERIMENT (1.32.6 engine, 2026-08): melon cap 6 REGRESSED 32-seed self-play
+# to $45,602 vs $49,419 (cap 8 + feeder fix). Melon price rose to 83% of base
+# and watering gaps fell (105->82), but melon units halved and the freed
+# water/labor shifted to strawberry, whose extra 400+ units crashed strawberry
+# price; milk units also dropped. Cap 8 restored.
+# EXPERIMENT (1.32.6 engine, 2026-08): strawberry cap 24 alone: -$396 (watering
+# gaps 122 - 8 hands can't serve 24 plants); with hands 12: -$4,502 (cash
+# starvation). Cap 8 restored as best measured with the 8-hand system.
 CAPS: Dict[str, int] = {
     CARROT: 12,
     TOMATO: 8,
@@ -134,6 +142,44 @@ class EconomyEngine:
         for _, _, tile in state.iter_plants():
             counts[tile.crop] = counts.get(tile.crop, 0) + 1
         return counts
+
+    def fertilize_eligible(self, state, tile) -> bool:
+        """True when FERTILIZE on this plant doubles the next watered
+        production (+1 unit). Only strawberry/tomato (ongoing) benefit:
+        one fertilize covers 3 days, i.e. 2 strawberry productions or 3
+        tomato productions, so fertilizing on production days keeps the
+        bonus covering the whole yield schedule (2 fertilizes per plant).
+        """
+        if tile.crop not in (TOMATO, STRAWBERRY):
+            return False
+        if tile.yield_units > 0:
+            return False  # harvest first
+        if tile.fertilized_until_day >= state.day:
+            return False
+        config = CROP_CONFIGS[tile.crop]
+        if not (config.first_yield_day <= state.day <= config.max_yield_day):
+            return False
+        interval = 2 if tile.crop == STRAWBERRY else 1
+        return (state.day - config.first_yield_day) % interval == 0
+
+    def fertilizer_demand(self, state) -> int:
+        """Fertilizer units to hold back from sale for FERTILIZE: 2 per
+        strawberry/tomato plant that can still produce. Steady across days
+        (not gated on the production-day alignment) so we never sell the
+        reserve mid-window and have to buy it back.
+        """
+        demand = 0
+        for _, _, tile in state.iter_plants():
+            if tile.crop not in (TOMATO, STRAWBERRY):
+                continue
+            if tile.yield_units > 0:
+                continue
+            if tile.fertilized_until_day >= state.day:
+                continue
+            config = CROP_CONFIGS[tile.crop]
+            if state.day <= config.max_yield_day:
+                demand += 2
+        return demand
 
     def is_ready(self, state, tile) -> bool:
         """True if this plant should be harvested now.
