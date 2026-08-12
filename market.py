@@ -24,41 +24,31 @@ from livestock import livestock
 import evaluator
 from telemetry import log
 
-# Maximum farm hands at any time. Fib(8)=21, so hand #8 costs $21/day - still a
-# bargain, and the extra ~29% labor wins the shared-market volume race net of
-# hire cost. CHAMP_27 ablation: 8 hands beat CHAMP_26 (6 hands) 48-0 head-to-head
-# with +12k margin and +4.6% solo profit; 10 hands regress (hire cost > value).
-# EXPERIMENT (1.32.6 engine, 2026-08): strawberry 24 + hands 12 REGRESSED to
-# $44,917 - early hiring starves cash (worst bottom $9) before melon payouts;
-# without the cash cycle the whole system stalls. Best measured: MAX_HANDS 8.
-MAX_HANDS = 8
+# Maximum farm hands at any time. Champion hits 14 by day 11.
+MAX_HANDS = 14
 # Max seeds bought per turn (market orders are limited).
 SEED_ORDER_LIMIT = 10
 # Cash we never spend below so we can always fund seeds/hands.
 MIN_CASH_RESERVE = 200
 # Operating buffer we keep above before buying another animal, so crops and
 # feeding never starve on cash (animals must pay back before we expand).
-ANIMAL_CASH_BUFFER = 1200
-# Don't buy animals before day 1 so crops get established first.
-ANIMAL_START_DAY = 1
-# ===== Sell behavior =====
-# Step 1 (sell scheduler v1: per-turn premium caps + hold-below-ratio) was
-# gate-tested and REFUTED: it regressed self-play reward (~31.9k vs the
-# champion's ~37.6k) and lost head-to-head (~33.9k vs ~45.3k). The champion
-# already sells premium goods at the peak (melon day 10 @ $278), and holding
-# into a structurally glutted market (melon demand ~140/season vs ~200 supply)
-# only fills the shed. Sell logic therefore stays the champion behavior; the
-# sell path is factored into _sell_orders so future experiments can patch it.
+ANIMAL_CASH_BUFFER = 600
+# Don't buy animals before day 0 so crops get established first.
+ANIMAL_START_DAY = 0
+# Hire target schedule: ramp to 14 by day 11 (champion pace).
+# Index = day, value = target hands. Missing days interpolate/hold.
+HIRE_TARGET_BY_DAY = {
+    0: 4,
+    3: 5,
+    7: 7,
+    10: 10,
+    11: 14,
+}
 # Land costs: NE, SW, SE (NW is free at start).
 LAND_COSTS = [1000, 2000, 4000]
 # Hands stay profitable through the final days: existing late crops (strawberry
 # sells at $280-310, wheat at $50) and animals still need daily watering and
-# collecting, while hand #8 costs only $21/day. Step 2 gate: hiring past day 25
-# (the old cutoff) wins 24/24 head-to-head and +7.5-8.5k/seat under BOTH
-# townCenterSellInterval 12 and 24 (24 is the competition config). The old
-# cutoff left the late strawberry/wheat crop to rot with only the farmer to tend it.
-# The "is there still work" guard below (empty>2 or plants>=10) still stops
-# pointless hires on a fully harvested farm.
+# collecting, while hand #14 costs only $21/day. Hire through end of season.
 HIRE_CUTOFF_DAY = DEFAULT_SEASON_DAYS
 LAND_CUTOFF_DAY = DEFAULT_SEASON_DAYS - 10
 
@@ -175,6 +165,15 @@ class MarketManager:
         if len(state.hands) >= MAX_HANDS:
             return False
         if state.day >= HIRE_CUTOFF_DAY:
+            return False
+        # Hire target schedule: ramp to 14 by day 11 (champion pace).
+        target = MAX_HANDS
+        for day in sorted(HIRE_TARGET_BY_DAY.keys()):
+            if state.day >= day:
+                target = HIRE_TARGET_BY_DAY[day]
+            else:
+                break
+        if len(state.hands) >= target:
             return False
         # No point hiring if there is almost nothing to do.
         empty = state.get_empty_count()

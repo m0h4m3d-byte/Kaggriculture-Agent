@@ -26,6 +26,7 @@ class CropConfig:
     is_ongoing: bool
     total_yields: int  # Number of scheduled yields for ongoing crops
     bonus_window_start: int  # When watering bonus starts (ceil(max_yield_day/2))
+    interval: int = 1  # Days between scheduled yields (STRAWBERRY=2, TOMATO=1)
     
     @property
     def max_lifespan_day(self) -> int:
@@ -34,6 +35,14 @@ class CropConfig:
             # Starts decaying after all scheduled yields complete
             return self.max_yield_day + 1
         return self.max_yield_day + 1
+
+    @property
+    def last_yield_day(self) -> int:
+        """Last scheduled production day for ongoing crops (else max_yield_day).
+        Strawberry: yields at 10, 12, 14, 16 (interval 2). Tomato: 8..11."""
+        if not self.is_ongoing:
+            return self.max_yield_day
+        return self.first_yield_day + self.interval * (self.total_yields - 1)
 
 
 # Complete crop configurations
@@ -45,7 +54,7 @@ CROP_CONFIGS: Dict[str, CropConfig] = {
         first_yield_day=2,
         max_yield_day=4,
         max_yield_with_fertilizer=6,
-        max_yield_without_fertilizer=4,
+        max_yield_without_fertilizer=3,  # engine: +1 per watered bonus-window day
         is_ongoing=False,
         total_yields=1,
         bonus_window_start=2,  # ceil(4/2) = 2
@@ -57,7 +66,7 @@ CROP_CONFIGS: Dict[str, CropConfig] = {
         first_yield_day=2,
         max_yield_day=3,
         max_yield_with_fertilizer=4,
-        max_yield_without_fertilizer=3,
+        max_yield_without_fertilizer=2,
         is_ongoing=False,
         total_yields=1,
         bonus_window_start=2,  # ceil(3/2) = 2
@@ -73,6 +82,7 @@ CROP_CONFIGS: Dict[str, CropConfig] = {
         is_ongoing=True,
         total_yields=4,  # Ages 8, 9, 10, 11
         bonus_window_start=8,
+        interval=1,
     ),
     STRAWBERRY: CropConfig(
         name=STRAWBERRY,
@@ -85,18 +95,19 @@ CROP_CONFIGS: Dict[str, CropConfig] = {
         is_ongoing=True,
         total_yields=4,  # Ages 10, 12, 14, 16
         bonus_window_start=10,
+        interval=2,
     ),
     MELON: CropConfig(
         name=MELON,
         seed_cost=80,
         base_price=250,
         first_yield_day=10,
-        max_yield_day=10,
+        max_yield_day=12,  # engine: bonus watering window runs days 6-12
         max_yield_with_fertilizer=6,
         max_yield_without_fertilizer=6,
         is_ongoing=False,
         total_yields=1,
-        bonus_window_start=6,  # ceil(10/2) = 5? Actually starts at 6 per docs
+        bonus_window_start=6,  # (max_yield_day + 1) // 2 = 6
     ),
 }
 

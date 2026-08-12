@@ -1,7 +1,0 @@
-game_id,mode,tag,tier,seed,side,variant,opponent,score,opp_score,outcome,margin,profit,duration_s,status,actions
-1,solo,smoke2,quick,0,0,,pass,59125,3000,win,56125.0,56125.0,6.22,DONE,"{""PASS"":1331,""NORTH"":927,""PLANT"":68,""WEST"":649,""WATER"":511,""SOUTH"":281,""EAST"":301,""HARVEST"":107,""DROP"":1,""BUILD_COOP"":6,""PICKUP"":116,""PLACE"":11,""CARE"":111,""FEED"":97,""COLLECT_FERTILIZER"":100,""BUILD_PASTURE"":3}"
-2,solo,smoke2,quick,0,1,pass,,3000,59125,loss,-56125.0,0.0,6.22,DONE,"{""PASS"":720}"
-3,solo,smoke2,quick,1,0,,pass,57546,3000,win,54546.0,54546.0,5.79,DONE,"{""PASS"":1317,""NORTH"":932,""PLANT"":69,""WEST"":652,""WATER"":509,""SOUTH"":289,""EAST"":300,""HARVEST"":106,""DROP"":1,""BUILD_COOP"":6,""PICKUP"":116,""PLACE"":11,""CARE"":111,""FEED"":97,""COLLECT_FERTILIZER"":101,""BUILD_PASTURE"":3}"
-4,solo,smoke2,quick,1,1,pass,,3000,57546,loss,-54546.0,0.0,5.79,DONE,"{""PASS"":720}"
-5,solo,smoke2,quick,2,0,,pass,58749,3000,win,55749.0,55749.0,5.99,DONE,"{""PASS"":1279,""NORTH"":937,""PLANT"":68,""WEST"":656,""WATER"":510,""SOUTH"":311,""EAST"":307,""HARVEST"":106,""DROP"":1,""BUILD_COOP"":6,""PICKUP"":116,""PLACE"":11,""CARE"":110,""FEED"":97,""COLLECT_FERTILIZER"":102,""BUILD_PASTURE"":3}"
-6,solo,smoke2,quick,2,1,pass,,3000,58749,loss,-55749.0,0.0,5.99,DONE,"{""PASS"":720}"

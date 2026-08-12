@@ -24,28 +24,28 @@ from constants import (
     ANIMALS, COW, EGG, GOOSE, MILK, SHEEP, WOOL,
 )
 from gamestate import GameState
+import demand
 
-# Cap concurrent animals per type. The old caps were set from each product's
-# market capacity T (milk T=122 -> 3 cows), but that reasoning is WRONG: milk
-# starts at I0=10000 and town drains it steadily, so realized milk stays ~$270
-# (1.7x base $160) even when both seats more than double production (~200
-# milk/season total). The real binding constraint is feeding throughput, not
-# market capacity - so the portfolio should favor the highest-ROI animal that
-# feeding can sustain. Cows (~$270/2 + $67 fert per day) beat geese (~$57 egg)
-# and are much less price-sensitive than eggs. G2C8 (2 geese + 8 cow cap)
-# validated in self-play: +$8.3k/game vs the old G6C3 on 18 seeds, 18/18 wins.
-#   egg   T=332 (linear, gentle slope) -> price ~stable, low ROI per animal
-#   milk  T=122 but huge I0 headroom   -> ~$270 until ~9 cows/seat, best ROI
-#   wool  T=105                        -> sheep excluded (negative ROI)
-# EXPERIMENT (1.32.6 engine, 2026-08): top teams run 9 sheep + 8 cows and ZERO
-# geese. Engine change: town center no longer scales demand x2/x4 late, so milk
-# realized dropped to ~135% of base and shops (drawn WITH replacement, up to 8
-# instances) carry most of the late demand. G0C8S6 measured on 32 seeds:
-# $47,089 vs $48,782 baseline - small REGRESSION. Wool added +$4,600/seat but
-# feeding gaps rose (93) and the extra cows milked more into a softer market
-# (milk 118% of base). REVERTED - feeding throughput must be fixed first;
-# sheep are re-testable once feeding is reliable.
-ANIMAL_CAPS: Dict[str, int] = {GOOSE: 2, COW: 8, SHEEP: 0}
+# Cap concurrent animals per type - now DYNAMIC via demand.py (shop demand
+# adapts the portfolio). Rationale from ladder replay analysis (1.32.6):
+#   goose   0  - never seen in champion farms; egg ROI (~$57/day/animal) is
+#               dwarfed by cow/sheep fertilizer+milk/wool economics
+#   cow    8-10 - milk floors out without milk shops, but each cow still
+#               yields ~33 milk + ~28 fertilizer/season; fertilizer alone pays
+#               the $400 + ~$550 feed investment many times over
+#   sheep 0-10  - wool CRASHES to the $1 floor with no yarn demand (sq-shaped
+#               glut curve); with YARN instances it holds $217+, so scale
+#               4 + 3 per extra instance (7 at 2 instances, the winner's play)
+#   (goose removed: CHAMP_26 ablation; wool re-enabled now that feeding
+#    throughput scales with 14 hands - the blocker in the 1.32.6 G0C8S6 test)
+def animal_cap(state, animal: str) -> int:
+    if animal == GOOSE:
+        return 0
+    if animal == COW:
+        return demand.cow_cap(state)
+    if animal == SHEEP:
+        return demand.sheep_cap(state)
+    return 0
 
 # Steady-state units per day WITH daily CARE (base 1 + banked care bonus on
 # the next production tick). Egg 2/day, cow 3 per 2 days, sheep 4 per 3 days.
@@ -54,8 +54,9 @@ ANIMAL_YIELD_PER_DAY: Dict[str, float] = {GOOSE: 2.0, COW: 1.5, SHEEP: 4.0 / 3.0
 # Day the first scheduled production lands for an animal placed on day 0.
 ANIMAL_FIRST_YIELD_DAY: Dict[str, int] = {GOOSE: 4, COW: 8, SHEEP: 6}
 
-# Buy order: geese are cheapest and pay fastest; cows follow (sheep removed).
-BUY_ORDER: List[str] = [GOOSE, COW]
+# Buy order: cows are the fertilizer+milk backbone; sheep follow when yarn
+# demand pays for wool.
+BUY_ORDER: List[str] = [COW, SHEEP]
 
 # Stop buying animals late in the season when they cannot pay back.
 LIVESTOCK_CUTOFF_DAY = 18
@@ -64,8 +65,8 @@ LIVESTOCK_CUTOFF_DAY = 18
 class LivestockEngine:
     """Plans animal purchases, structures, and feeding demand."""
 
-    def target_counts(self) -> Dict[str, int]:
-        return dict(ANIMAL_CAPS)
+    def target_counts(self, state=None) -> Dict[str, int]:
+        return {a: animal_cap(state, a) for a in ANIMALS}
 
     def owned_on_farm(self, state: GameState) -> Dict[str, int]:
         """Animals currently placed on structures."""
@@ -106,7 +107,7 @@ class LivestockEngine:
             return None
         owned = self.total_owned(state)
         for animal in BUY_ORDER:
-            if owned.get(animal, 0) >= ANIMAL_CAPS[animal]:
+            if owned.get(animal, 0) >= animal_cap(state, animal):
                 continue
             if money >= ANIMAL_COST[animal]:
                 return animal

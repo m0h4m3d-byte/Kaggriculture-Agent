@@ -27,11 +27,16 @@ import evaluator
 from telemetry import log
 
 # How many plant targets to advertise in one turn (bounded by seeds on hand).
-PLANT_TASK_LIMIT = 8
+# Scaled up for the 14-hand farm: the winners planted 11+ strawberry in a
+# single day at the day-10 ramp.
+PLANT_TASK_LIMIT = 24
 # A unit this loaded should head to the shed to bank its produce.
 DROP_INVENTORY_THRESHOLD = 25
 # How many build targets to advertise in one turn.
 BUILD_TASK_LIMIT = 2
+# How many fertilizer pickup trips to advertise in one turn (each trip
+# carries 4 units; the strawberry ramp needs ~2 fertilizes x 34 plants).
+FERT_PICKUP_BUDGET = 3
 
 
 class OpportunityEngine:
@@ -39,7 +44,7 @@ class OpportunityEngine:
         tasks = {
             "water": {}, "feed": {}, "harvest": {}, "harvest_animal": {},
             "collect": {}, "care": {}, "fertilize": {}, "pickup": {}, "place": {},
-            "build": {}, "plant": {}, "drop": {},
+            "build": {}, "dig": {}, "plant": {}, "drop": {},
         }
 
         # 1. Plants: harvest ready ones first (they disappear once picked).
@@ -107,7 +112,7 @@ class OpportunityEngine:
         need_pickup = bool(avail) or need_feed_wheat or need_fert
         if need_pickup:
             pickup_budget = empty_homes + (1 if need_feed_wheat else 0) \
-                + (1 if need_fert else 0)
+                + (FERT_PICKUP_BUDGET if need_fert else 0)
             for st in self._unlocked_shed_tiles(state):
                 if len(tasks["pickup"]) >= pickup_budget:
                     break
@@ -124,18 +129,34 @@ class OpportunityEngine:
                     "BUILD_" + structure, target=(x, y),
                     priority=TaskPriority.NORMAL)
 
-        # 8. Plant: if the farm still has capacity and we hold seeds.
+        # 8. Dig: weeds occupy tiles that could be planted (weed spawn chance
+        #    0.005/tile/day; every lost tile costs a melon/strawberry slot).
+        for x, y, tile in state.iter_weeds():
+            tasks["dig"][(x, y)] = Task(
+                "DIG", target=(x, y), priority=TaskPriority.LOW)
+
+        # 9. Plant: if the farm still has capacity and we hold seeds. Targets
+        #    are advertised across the whole planting queue (melon + wheat +
+        #    strawberry waves) so parallel waves actually happen. Each crop
+        #    gets a slice of the daily plant budget (the winners planted
+        #    ~11 strawberry + 4 melon on the day-10 ramp, not 16 of one crop).
         if analyzer.should_plant(state):
-            crop = economy.plantable_crop(state)
-            if crop is not None:
-                limit = min(state.seeds.get(crop, 0), PLANT_TASK_LIMIT)
+            per_crop = {"STRAWBERRY": 16, "MELON": 8, "WHEAT": 8}
+            for crop in economy.plant_queue(state):
+                cap = per_crop.get(crop, PLANT_TASK_LIMIT)
+                if state.seeds.get(crop, 0) <= 0:
+                    continue
                 for x, y, tile in state.iter_empty():
-                    if len(tasks["plant"]) >= limit:
+                    if len(tasks["plant"]) >= PLANT_TASK_LIMIT:
+                        break
+                    crop_tasks = sum(1 for t in tasks["plant"].values()
+                                     if t.crop == crop)
+                    if crop_tasks >= cap:
                         break
                     tasks["plant"][(x, y)] = Task(
                         "PLANT", target=(x, y), crop=crop, priority=TaskPriority.NORMAL)
 
-        # 9. Drop: overloaded units should bank produce at the shed.
+        # 10. Drop: overloaded units should bank produce at the shed.
         for inv in state.inventories:
             if sum(inv.values()) > DROP_INVENTORY_THRESHOLD:
                 for st in self._unlocked_shed_tiles(state):

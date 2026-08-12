@@ -41,17 +41,23 @@ class WorldAnalyzer:
         return self.last
 
     def should_plant(self, state: GameState) -> bool:
-        """Should the farm still be adding new plants this turn?"""
+        """Should the farm still be adding new plants this turn?
+
+        Pure queue check: plant_target() per crop already caps how many of
+        each crop we want, and free tiles are the only real constraint (the
+        old action-budget heuristic died once the farm outgrew its 25-tile
+        start - with 14 hands it made 'capacity' huge, and with 0 hands at
+        day start it froze all planting at ~17 plants, which is exactly what
+        starved the strawberry ramp and the wheat wave 2).
+        """
         if state.day + 2 >= self.season_days:
             return False
-        if economy.best_crop(state) is None:
+        if state.get_empty_count() <= 0:
             return False
-        if not state.seeds:
-            return False
-        analysis = self.analyze(state)
-        if analysis["plants"] >= analysis["plant_capacity"]:
-            return False
-        return state.get_empty_count() > 0
+        for crop in economy.plant_queue(state):
+            if state.seeds.get(crop, 0) > 0:
+                return True
+        return False
 
     def needed_structure(self, state: GameState) -> Optional[str]:
         """The next structure type to build for an owned, unplaced animal."""

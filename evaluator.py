@@ -27,7 +27,7 @@ from telemetry import log
 
 PRIORITY_ORDER = (
     "water", "feed", "harvest", "harvest_animal", "collect",
-    "care", "fertilize", "pickup", "place", "build", "plant", "drop",
+    "care", "fertilize", "pickup", "place", "build", "dig", "plant", "drop",
 )
 
 # Loaded enough that a unit should bank produce before doing anything else.
@@ -148,6 +148,13 @@ class ActionEvaluator:
             return key == "place"
         if key == "fertilize":
             return held.get(FERTILIZER, 0) > 0
+        # Dedicated fertilizer-carrier: while plants need fertilizing, a unit
+        # that picked up fertilizer is reserved for FERTILIZE - otherwise
+        # higher-priority water tasks keep the carrier watering and the
+        # fertilize window slips by (this was silently dropping all early
+        # wheat fertilization).
+        if held.get(FERTILIZER, 0) > 0 and economy.fertilizer_demand(state) > 0:
+            return key == "fertilize"
         return True
 
     @staticmethod
@@ -171,11 +178,11 @@ class ActionEvaluator:
                 return None
             if economy.is_ready(state, tile):
                 return ["HARVEST"]
-            if not tile.watered_today:
-                return ["WATER"]
             if FERTILIZE_ENABLED and held.get(FERTILIZER, 0) > 0 \
                     and economy.fertilize_eligible(state, tile):
                 return ["FERTILIZE"]
+            if not tile.watered_today:
+                return ["WATER"]
             return None
 
         # ---- Animal structures ----
@@ -191,6 +198,8 @@ class ActionEvaluator:
                     return None  # deliver the held animal before banking more
                 return ["HARVEST"]
             if tile.fertilizer_available:
+                # Collect before feed: fertilizer has a one-per-day window
+                # (miss it and it is lost), feeding has a full-day window.
                 if carrying:
                     return None
                 return ["COLLECT_FERTILIZER"]
@@ -229,6 +238,12 @@ class ActionEvaluator:
                     and state.get_shed_count(WHEAT) > 0:
                 return ["PICKUP", WHEAT]
             return None
+
+        # ---- Weed: clear it so the tile can be planted again. ----
+        if tile.is_weed:
+            if carrying:
+                return None
+            return ["DIG"]
 
         # ---- Empty unlocked tile ----
         # Build / plant are handled as tasks so units can be pulled toward
@@ -324,6 +339,8 @@ class ActionEvaluator:
                 return ["BUILD_COOP"]
             if t == "BUILD_PASTURE":
                 return ["BUILD_PASTURE"]
+            if t == "DIG":
+                return ["DIG"]
             if t == "DROP":
                 return ["DROP"]
             return ["PASS"]

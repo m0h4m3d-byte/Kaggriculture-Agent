@@ -15,6 +15,7 @@ from constants import (
     DEFAULT_SEASON_DAYS,
 )
 from crop_lifecycle import CROP_CONFIGS
+import demand
 
 
 # Share of the base price a seller realistically realizes per unit, given how
@@ -28,25 +29,18 @@ STABILITY: Dict[str, float] = {
     MELON: 0.60,
 }
 
-# Hard cap on concurrent plants per risky crop (glut control). Wheat uncapped.
-# CHAMP_26 ablation winner: melon cap 3 -> 26 (price decays gently at scale),
-# strawberry 4 -> 8, tomato 6 -> 8.
-# self-play optimum (G2C8 portfolio): melon cap 26 -> 8 wins over 26/10/6/5
-# (5=44.7k, 6=50.3k, 8=53.7k peak, 10=48.4k, 26=49.0k on seeds 0-5).
-# EXPERIMENT (1.32.6 engine, 2026-08): melon cap 6 REGRESSED 32-seed self-play
-# to $45,602 vs $49,419 (cap 8 + feeder fix). Melon price rose to 83% of base
-# and watering gaps fell (105->82), but melon units halved and the freed
-# water/labor shifted to strawberry, whose extra 400+ units crashed strawberry
-# price; milk units also dropped. Cap 8 restored.
-# EXPERIMENT (1.32.6 engine, 2026-08): strawberry cap 24 alone: -$396 (watering
-# gaps 122 - 8 hands can't serve 24 plants); with hands 12: -$4,502 (cash
-# starvation). Cap 8 restored as best measured with the 8-hand system.
-CAPS: Dict[str, int] = {
-    CARROT: 12,
-    TOMATO: 8,
-    STRAWBERRY: 8,
-    MELON: 8,
-}
+# Hard caps on concurrent plants per risky crop. Dynamic via demand.py where
+# shop demand drives scale (strawberry, melon), and zero for crops the
+# champion-farm measurements exclude (tomato, carrot - the ladder winners ran
+# none). Wheat uncapped. See demand.py for the target rationale.
+def crop_cap(state, crop: str) -> int:
+    if crop == STRAWBERRY:
+        return demand.strawberry_cap(state)
+    if crop == MELON:
+        return demand.MELON_CAP
+    if crop in (CARROT, TOMATO):
+        return 0
+    return 10 ** 9
 
 # A non-wheat crop must beat wheat's expected profit/tile-day by this margin.
 WHEAT_BEAT_MARGIN = 1.15
@@ -56,10 +50,12 @@ class EconomyEngine:
     """Economic decision engine: crop ROI, readiness, planting choice."""
 
     def peak_yield(self, crop: str) -> int:
-        """Expected total units a well-watered plant produces."""
+        """Expected total units a well-watered plant produces. Ongoing crops
+        are harvested each scheduled yield and fertilized (x2) - the champion
+        farm's strawberry ran ~8 units/plant (36 plants -> 286 sold)."""
         config = CROP_CONFIGS[crop]
         if config.is_ongoing:
-            return config.total_yields
+            return 2 * config.total_yields
         return config.max_yield_without_fertilizer
 
     def tile_days(self, crop: str) -> int:
@@ -85,7 +81,7 @@ class EconomyEngine:
 
     def _score(self, crop: str, state, counts: Dict[str, int]) -> float:
         config = CROP_CONFIGS[crop]
-        if counts.get(crop, 0) >= CAPS.get(crop, 10 ** 9):
+        if counts.get(crop, 0) >= crop_cap(state, crop):
             return -1.0
         price = state.get_price(crop) or config.base_price
         return self.profit_per_tile_day(crop, price) * STABILITY[crop]
@@ -106,36 +102,59 @@ class EconomyEngine:
         ranked.sort(reverse=True)
         return ranked
 
+    def plant_target(self, state, crop: str) -> int:
+        """Target plant count for a crop today. Reproduces the ladder winners'
+        exact planting schedule (waves in parallel, one crop leading at a time):
+          day 0:   wheat ->5 AND melon ->5 (melon pays day 10, wheat day 5)
+          day 1:   melon ->10 (wave 1 finishes; the winner sold 48-66 melon
+                   units on day 10-11 = ~10 plants)
+          day 2-9: strawberry ONLY -> ramps to the demand cap as shop
+                   instances unlock (winner: 1,3,8,15,20 by days 3..9)
+          day 10-11: strawberry + melon ->14 (harvest pays the ramp; new
+                   melon matures day 20-21 for the late game)
+          day 12-18: strawberry + wheat ->13 to top up tiles
+          day 19+: wheat wave-2 unlimited (strawberry/melon waves are over;
+                   freed tiles all go to wheat)
+        """
+        day = state.day
+        if crop == WHEAT:
+            if day <= 11:
+                return 5
+            if day <= 18:
+                return 13
+            return 10 ** 9
+        if crop == MELON:
+            if day <= 9:
+                return 10
+            if day <= 11:
+                return demand.MELON_CAP
+            return 0
+        if crop == STRAWBERRY:
+            if 3 <= day <= 18:
+                return demand.strawberry_cap(state)
+            return 0
+        return 0
+
+    def plant_queue(self, state) -> List[str]:
+        """Crops to plant this turn, in urgency order (strawberry > melon >
+        wheat). Each crop's target comes from plant_target()."""
+        counts = self._plant_counts(state)
+        return [
+            crop for crop in (STRAWBERRY, MELON, WHEAT)
+            if counts.get(crop, 0) < self.plant_target(state, crop)
+        ]
+
     def best_crop(self, state) -> Optional[str]:
         """Best crop to buy seeds for (ignores current seed stock)."""
-        ranked = self._ranked(state)
-        if not ranked:
-            return None
-        best = ranked[0][1]
-        if best != WHEAT and self.is_viable(WHEAT, state.day):
-            wheat_score = self._score(WHEAT, state, self._plant_counts(state))
-            if ranked[0][0] < wheat_score * WHEAT_BEAT_MARGIN:
-                best = WHEAT
-        return best
+        queue = self.plant_queue(state)
+        return queue[0] if queue else None
 
     def plantable_crop(self, state) -> Optional[str]:
         """Best crop to plant right now that we already hold seeds for."""
-        ranked = self._ranked(state)
-        if not ranked:
-            return None
-        best = None
-        for score, crop in ranked:
+        for crop in self.plant_queue(state):
             if state.seeds.get(crop, 0) > 0:
-                best = crop
-                break
-        if best is None:
-            return None
-        if best != WHEAT and state.seeds.get(WHEAT, 0) > 0:
-            counts = self._plant_counts(state)
-            wheat_score = self._score(WHEAT, state, counts)
-            if ranked[0][0] < wheat_score * WHEAT_BEAT_MARGIN and best == ranked[0][1]:
-                best = WHEAT
-        return best
+                return crop
+        return None
 
     def _plant_counts(self, state) -> Dict[str, int]:
         counts: Dict[str, int] = {}
@@ -145,39 +164,60 @@ class EconomyEngine:
 
     def fertilize_eligible(self, state, tile) -> bool:
         """True when FERTILIZE on this plant doubles the next watered
-        production (+1 unit). Only strawberry/tomato (ongoing) benefit:
-        one fertilize covers 3 days, i.e. 2 strawberry productions or 3
-        tomato productions, so fertilizing on production days keeps the
-        bonus covering the whole yield schedule (2 fertilizes per plant).
+        production (+1 unit per day -> +2). One-time crops (wheat) pay it
+        once, anytime inside the bonus window: fertilized wheat reaches 6
+        units instead of 3, and the winners' day-5 wheat cash was all
+        fertilized. Ongoing crops need the fertilized window to cover the
+        END-of-day production refresh, so fertilize must land the day BEFORE
+        a scheduled production. Strawberry (interval 2): fertilize on days 9
+        and 13 for a day-0 planting (covers productions 10+12 and 14+16).
+        Tomato (interval 1): fertilize day 7-8 then 9-10 (covers 8+9 and
+        10+11).
         """
-        if tile.crop not in (TOMATO, STRAWBERRY):
-            return False
+        config = CROP_CONFIGS[tile.crop]
+        age = state.day - tile.planted_day
+        if tile.crop == WHEAT:
+            # One-time crop: fertilize ANY time in the bonus window. Unlike
+            # strawberry/tomato, wheat already holds yield units from watering
+            # (yield accumulates day 1+) so it must NOT be gated on empty.
+            return config.bonus_window_start <= age <= config.max_yield_day
         if tile.yield_units > 0:
             return False  # harvest first
         if tile.fertilized_until_day >= state.day:
             return False
-        config = CROP_CONFIGS[tile.crop]
-        if not (config.first_yield_day <= state.day <= config.max_yield_day):
+        if tile.crop not in (TOMATO, STRAWBERRY):
             return False
-        interval = 2 if tile.crop == STRAWBERRY else 1
-        return (state.day - config.first_yield_day) % interval == 0
+        interval = config.interval or 1
+        if not (config.first_yield_day - 1 <= state.day <= config.last_yield_day):
+            return False
+        return (state.day - tile.planted_day - config.first_yield_day + 1) \
+            % interval == 0
 
     def fertilizer_demand(self, state) -> int:
         """Fertilizer units to hold back from sale for FERTILIZE: 2 per
-        strawberry/tomato plant that can still produce. Steady across days
-        (not gated on the production-day alignment) so we never sell the
-        reserve mid-window and have to buy it back.
+        strawberry/tomato plant that can still produce, 1 per wheat plant in
+        its bonus window. Steady across days (not gated on the
+        production-day alignment) so we never sell the reserve mid-window
+        and have to buy it back.
         """
         demand = 0
         for _, _, tile in state.iter_plants():
-            if tile.crop not in (TOMATO, STRAWBERRY):
+            config = CROP_CONFIGS[tile.crop]
+            if tile.crop == WHEAT:
+                # Wheat already holds yield from watering; don't skip on yield.
+                if tile.fertilized_until_day >= state.day:
+                    continue
+                age = state.day - tile.planted_day
+                if config.bonus_window_start <= age <= config.max_yield_day:
+                    demand += 1
                 continue
             if tile.yield_units > 0:
                 continue
             if tile.fertilized_until_day >= state.day:
                 continue
-            config = CROP_CONFIGS[tile.crop]
-            if state.day <= config.max_yield_day:
+            if tile.crop not in (TOMATO, STRAWBERRY):
+                continue
+            if state.day <= config.last_yield_day:
                 demand += 2
         return demand
 
@@ -185,8 +225,12 @@ class EconomyEngine:
         """True if this plant should be harvested now.
 
         One-time crops are harvested at peak yield (max_yield_day) rather than
-        ASAP - that maximizes units per tile while using fewer actions. Ongoing
-        crops are harvested whenever a scheduled yield is waiting.
+        ASAP - that maximizes units per tile while using fewer actions. Melon
+        is the exception: it is harvested at FIRST yield (age 10, ~5 units
+        instead of 6) because the day-10 melon payout is the cash engine that
+        funds the 14-hand ramp, the strawberry wave, and the third quadrant -
+        the ladder winners all harvested early. Ongoing crops are harvested
+        whenever a scheduled yield is waiting.
         """
         if tile.yield_units <= 0:
             return False
@@ -194,7 +238,15 @@ class EconomyEngine:
         age = state.day - tile.planted_day
         if config.is_ongoing:
             return age >= config.first_yield_day
+        if tile.crop == MELON:
+            return age >= config.first_yield_day
         return age >= config.max_yield_day
+
+
+# Legacy CAPS for market.py compatibility (static caps from CHAMP_29;
+# dynamic caps via demand.py are used by crop_cap function)
+# MELON=10 matches champion's 10 melon (5 day 0 + 5 day 1)
+CAPS = {WHEAT: 10**9, CARROT: 12, TOMATO: 8, STRAWBERRY: 8, MELON: 10}
 
 
 # Global instance
