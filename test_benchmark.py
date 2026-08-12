@@ -22,6 +22,10 @@ Usage:
   python test_benchmark.py --games 20 --opponent starter --interval 24
   python test_benchmark.py --games 20 --seeds 0 1 2 3    # deterministic
   python test_benchmark.py --ab --seeds 0 1 2 3          # new vs old
+  python test_benchmark.py --match                        # criterion suite:
+                                                          # candidate vs starter/random/pass
+                                                          # both seatings, win-rate gate>=99%
+  python test_benchmark.py --match --vs random --seeds 0 1 2 3
   python test_benchmark.py --selfplay --seeds 0 1 2 3    # champion vs champion
 
 Every benchmark run ends with a DIAGNOSTICS - LOGIC FLAW CHECKLIST that scans
@@ -694,7 +698,120 @@ def run_selfplay(seeds, interval):
             "ties": ties}
 
 
-# ---- export / cleanup ---------------------------------------------------------
+# ---- match / criterion mode --------------------------------------------------
+# The competition criterion: candidate's final BANK is compared to the
+# opponent's at step 719 on the same seed; win = higher bank (ties allowed).
+# To cancel the seat-0 market-order race advantage, every seed is played from
+# BOTH seatings and the pair is averaged. A candidate must hold >=99% of
+# possible points (win=1, tie=0.5) across the whole opponent pool to pass.
+MATCH_OPPONENTS = ("starter", "random", "pass")
+MATCH_THRESHOLD = 0.99
+MATCH_SEEDS_DEFAULT = list(range(12))
+
+
+def _gate(rows):
+    """Given match rows (win/tie/loss per seat-pair), compute point rate."""
+    n = len(rows)
+    if n == 0:
+        return 0.0
+    pts = sum(1.0 if r["win"] else (0.5 if r["tie"] else 0.0) for r in rows)
+    return pts / n
+
+
+def _print_match_pool(title, rows, threshold):
+    n = len(rows)
+    if not rows:
+        return
+    wins = sum(1 for r in rows if r["win"])
+    ties = sum(1 for r in rows if r["tie"])
+    losses = n - wins - ties
+    pts = _gate(rows)
+    margins = [r["margin"] for r in rows]
+    mean_m = statistics.mean(margins)
+    worst = min(margins)
+    print("\n-- %s --" % title)
+    print("  matches=%d (each seed x both seatings, averaged pair)  "
+          "win=%d  loss=%d  tie=%d" % (n, wins, losses, ties))
+    print("  points=%.1f%%  (threshold %.0f%%)  mean margin=$%s  worst margin=$%s"
+          % (100 * pts, 100 * threshold, format(mean_m, ",.0f"), format(worst, ",.0f")))
+    return pts
+
+
+def run_match(seeds, interval, opponents=None):
+    """Candidate (current main.py) vs each named opponent on the same seeds,
+    BOTH seatings per seed, reporting final-bank win/loss/tie, point rate,
+    and margin. Gate = MATCH_THRESHOLD points across the whole pool.
+    'self' is a symmetry/determinism probe (identical policy both seats:
+    ties expected; any margin means a seat-race or determinism bug)."""
+    from main import agent_function
+    from kaggle_environments.agent import Agent
+
+    opponents = opponents or MATCH_OPPONENTS
+    print("\n== MATCH: candidate vs %s, %d seeds x 2 seatings, interval=%d =="
+          % ("/".join(opponents), len(seeds), interval))
+
+    all_rows = []
+    for opponent in opponents:
+        pool_rows = []
+        for seed in seeds:
+            pair = []   # one entry per seating
+            for seat in (0, 1):
+                env = make("kaggriculture",
+                           configuration={"episodeSteps": 720,
+                                          "townCenterSellInterval": interval},
+                           info={"seed": seed})
+                env.reset(2)
+                if opponent == "self":
+                    opp_agent = agent_function
+                elif opponent in ("random", "starter", "pass"):
+                    opp_agent = None   # builtin: created with the env below
+                else:
+                    opp_agent = _mk_agent(opponent)
+                opp = None if opp_agent is not None else Agent(opponent, env)
+
+                def act(s, env=env, opp_agent=opp_agent, opp=opp):
+                    obs = env.state[s]["observation"]
+                    if s == seat:
+                        try:
+                            return agent_function(obs)
+                        except Exception:
+                            return {"farmer": ["PASS"], "hands": [], "market": []}
+                    if opp_agent is not None:
+                        return opp_agent(obs)
+                    a, _ = opp.act(obs)
+                    return a
+
+                while not env.done:
+                    acts = [act(0), act(1)]
+                    env.step(acts)
+                rewards = [env.steps[-1][i].get("reward") for i in (0, 1)]
+                cand, oth = rewards[seat], rewards[1 - seat]
+                pair.append((cand, oth))
+            # average the two seatings for a seed's result
+            avg_cand = statistics.mean([p[0] for p in pair])
+            avg_oth = statistics.mean([p[1] for p in pair])
+            margin = avg_cand - avg_oth
+            pool_rows.append({"seed": seed, "win": avg_cand > avg_oth,
+                              "tie": avg_cand == avg_oth,
+                              "margin": margin,
+                              "full": pair})
+        _print_match_pool("vs %s" % opponent, pool_rows, MATCH_THRESHOLD)
+        for r in pool_rows:
+            print("    seed %3d -> cand $%s vs opp $%s  margin $%s  %s"
+                  % (r["seed"], format(statistics.mean([p[0] for p in r["full"]]), ",.0f"),
+                     format(statistics.mean([p[1] for p in r["full"]]), ",.0f"),
+                     format(r["margin"], ",.0f"),
+                     "WIN" if r["win"] else ("TIE" if r["tie"] else "LOSS")))
+        all_rows.extend(pool_rows)
+
+    gated = [r for i, r in enumerate(all_rows)]
+    pts = _gate(gated)
+    print("\n" + "=" * 60)
+    print("CRITERION GATE (whole pool, points>=%.0f%%): %s"
+          % (100 * MATCH_THRESHOLD, "PASS" if pts >= MATCH_THRESHOLD else "FAIL"))
+    print("  points=%.1f%%  (%d matches)" % (100 * pts, len(gated)))
+    print("=" * 60)
+    return {"points": pts, "threshold": MATCH_THRESHOLD, "matches": len(gated)}
 def export(results, summary, tag):
     stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     csv_file = "benchmark_results_%s_%s.csv" % (tag, stamp)
@@ -746,12 +863,23 @@ def main():
     ap.add_argument("--ab", action="store_true", help="A/B new vs old instead of benchmark")
     ap.add_argument("--selfplay", action="store_true",
                     help="champion vs champion (shared market, ladder-like)")
+    ap.add_argument("--match", action="store_true",
+                    help="criterion suite: candidate vs opponent pool (both seatings, win-rate gate)")
+    ap.add_argument("--vs", choices=MATCH_OPPONENTS + ("self",),
+                    help="restrict --match to one opponent (default: whole pool)")
     ap.add_argument("--no-export", action="store_true", help="skip CSV/JSON export")
     ap.add_argument("--days", type=int, default=30,
                     help="truncate games to N days (phase stress-test); 30 = full season")
     args = ap.parse_args()
 
     seeds = args.seeds
+
+    if args.match:
+        if not seeds:
+            seeds = MATCH_SEEDS_DEFAULT
+        run_match(seeds, args.interval,
+                  opponents=[args.vs] if args.vs else None)
+        return
 
     if args.selfplay:
         if not seeds:
