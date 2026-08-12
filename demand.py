@@ -112,3 +112,23 @@ def cow_cap(state) -> int:
     shop demand (PIZZA_SHOP / ICE_CREAM_SHOP / SMOOTHIE_SHOP)."""
     milk = product_instance_counts(state).get(MILK, 0)
     return min(10, 8 + milk)
+
+
+def carrot_cap(state) -> int:
+    """Carrot is fast revenue (3-4 units per ~3-day cycle) but one-time and
+    gluts hard (sqrt, above 0.70). Only profitable when shops drain demand:
+    PET_CAFE (x2, 12/day) or FARMERS_MARKET. Scale to demand; 0 with none."""
+    count = product_instance_counts(state).get(CARROT, 0)
+    if count <= 0:
+        return 0
+    return max(6, min(20, 8 * count))
+
+
+def tomato_cap(state) -> int:
+    """Tomato is ongoing (up to 8 fertilized units over days 8-11) and gluts
+    hard (sqrt, above 0.60). Only profitable when PIZZA_SHOP or FARMERS_MARKET
+    drains it. Scale to demand; 0 with none."""
+    count = product_instance_counts(state).get(TOMATO, 0)
+    if count <= 0:
+        return 0
+    return max(4, min(16, 8 * count))

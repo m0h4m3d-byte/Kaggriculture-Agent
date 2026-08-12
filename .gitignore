@@ -1,6 +1,8 @@
 __pycache__/
 *.pyc
 replay_game_*.json
+replays/
+*.json
 benchmark_results_*.csv
 benchmark_summary_*.json
 analysis/data/

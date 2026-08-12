@@ -29,7 +29,7 @@ from telemetry import log
 # How many plant targets to advertise in one turn (bounded by seeds on hand).
 # Scaled up for the 14-hand farm: the winners planted 11+ strawberry in a
 # single day at the day-10 ramp.
-PLANT_TASK_LIMIT = 24
+PLANT_TASK_LIMIT = 32
 # A unit this loaded should head to the shed to bank its produce.
 DROP_INVENTORY_THRESHOLD = 25
 # How many build targets to advertise in one turn.
@@ -141,7 +141,8 @@ class OpportunityEngine:
         #    gets a slice of the daily plant budget (the winners planted
         #    ~11 strawberry + 4 melon on the day-10 ramp, not 16 of one crop).
         if analyzer.should_plant(state):
-            per_crop = {"STRAWBERRY": 16, "MELON": 8, "WHEAT": 8}
+            per_crop = {"STRAWBERRY": 24, "MELON": 8, "CARROT": 8,
+                        "TOMATO": 6, "WHEAT": 8}
             for crop in economy.plant_queue(state):
                 cap = per_crop.get(crop, PLANT_TASK_LIMIT)
                 if state.seeds.get(crop, 0) <= 0:

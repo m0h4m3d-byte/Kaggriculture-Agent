@@ -15,8 +15,8 @@ silently dropped, so sells come first.
 from typing import Any, List
 
 from constants import (
-    WHEAT, FERTILIZER, DEFAULT_SEASON_DAYS, PRODUCT_BASE, ANIMAL_STRUCTURE,
-    ANIMAL_COST,
+    WHEAT, STRAWBERRY, FERTILIZER, DEFAULT_SEASON_DAYS, PRODUCT_BASE,
+    ANIMAL_STRUCTURE, ANIMAL_COST,
 )
 from crop_lifecycle import CROP_CONFIGS
 from economy import economy, CAPS
@@ -111,6 +111,11 @@ class MarketManager:
         for item, count in state.shed.items():
             if count <= 0:
                 continue
+            # Animals in the shed are awaiting placement on a structure; they
+            # are never sold (BUY_ANIMAL price is high, they produce far more
+            # long-term, and selling them would also skip the manure stream).
+            if item in ANIMAL_STRUCTURE:
+                continue
             sell_count = count
             if item == WHEAT:
                 reserve = max(0, livestock.feed_demand(state) - carried_wheat)
@@ -189,12 +194,12 @@ class MarketManager:
         if state.day >= LAND_CUTOFF_DAY:
             return False
         # Still plenty of room in the current quadrant.
-        if state.get_empty_count() > 8:
+        if state.get_empty_count() > 14:
             return False
         land_cost = LAND_COSTS[unlocked - 1]
         # Keep a comfortable buffer after the purchase so seed/hire spending is
         # never starved (delays the buy until the first melon payout typically).
-        return state.money >= land_cost + 1000
+        return state.money >= land_cost + 600
 
     def _feed_wheat_order(self, state) -> List[List[Any]]:
         """Buy wheat to cover today's remaining animal feeding, if short."""
@@ -243,6 +248,10 @@ class MarketManager:
             return []
         capacity = int((1 + len(state.hands)) * state.turns_per_day / 1.4)
         overall_left = max(0, min(capacity, empty) - state.get_plant_count())
+        # Seed buys are bound by the static CAPS (cash-discipline guard) rather
+        # than the aspirational demand caps: buying the full 36-plant strawberry
+        # wave up-front bankrupts the cash cycle and starves the melon/cattle
+        # ramp (measured regression). CAPS rows stay low for premium crops.
         crop_cap = CAPS.get(crop, 10 ** 9)
         crop_plants = sum(1 for _, _, t in state.iter_plants() if t.crop == crop)
         crop_left = max(0, min(overall_left, crop_cap - crop_plants))
@@ -254,7 +263,11 @@ class MarketManager:
         config = CROP_CONFIGS[crop]
         amount = min(need, SEED_ORDER_LIMIT)
         cost = amount * config.seed_cost
-        if state.money < cost + MIN_CASH_RESERVE:
+        # Premium seeds (strawberry @ $100) need a fatter operating buffer than
+        # cheap seeds: buying them while cash is thin starves the melon/cattle
+        # ramp that funds the mid-game (measured regression when unbounded).
+        reserve = 500 if crop == STRAWBERRY else MIN_CASH_RESERVE
+        if state.money < cost + reserve:
             return []
         return [["BUY_SEED", crop, amount]]
 

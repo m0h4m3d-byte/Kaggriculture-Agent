@@ -38,8 +38,10 @@ def crop_cap(state, crop: str) -> int:
         return demand.strawberry_cap(state)
     if crop == MELON:
         return demand.MELON_CAP
-    if crop in (CARROT, TOMATO):
-        return 0
+    if crop == CARROT:
+        return demand.carrot_cap(state)
+    if crop == TOMATO:
+        return demand.tomato_cap(state)
     return 10 ** 9
 
 # A non-wheat crop must beat wheat's expected profit/tile-day by this margin.
@@ -133,6 +135,19 @@ class EconomyEngine:
             if 3 <= day <= 18:
                 return demand.strawberry_cap(state)
             return 0
+        if crop == CARROT:
+            # Fast turnaround crop (yields day 2-3): plant continuously while
+            # a shop drains demand. First wave overlaps the melon cash cycle
+            # without delaying it (cheap seeds, 3-day occupancy).
+            if 0 <= day <= 24:
+                return demand.carrot_cap(state)
+            return 0
+        if crop == TOMATO:
+            # Slow ongoing crop: plant mid-season so the day-8 first yield
+            # lands while demand is strong; stop new beds after day 18.
+            if 4 <= day <= 18:
+                return demand.tomato_cap(state)
+            return 0
         return 0
 
     def plant_queue(self, state) -> List[str]:
@@ -140,7 +155,7 @@ class EconomyEngine:
         wheat). Each crop's target comes from plant_target()."""
         counts = self._plant_counts(state)
         return [
-            crop for crop in (STRAWBERRY, MELON, WHEAT)
+            crop for crop in (STRAWBERRY, MELON, CARROT, TOMATO, WHEAT)
             if counts.get(crop, 0) < self.plant_target(state, crop)
         ]
 
@@ -246,7 +261,9 @@ class EconomyEngine:
 # Legacy CAPS for market.py compatibility (static caps from CHAMP_29;
 # dynamic caps via demand.py are used by crop_cap function)
 # MELON=10 matches champion's 10 melon (5 day 0 + 5 day 1)
-CAPS = {WHEAT: 10**9, CARROT: 12, TOMATO: 8, STRAWBERRY: 8, MELON: 10}
+# STRAWBERRY=14: raising 8->14 buys a fuller day-3..18 ramp when cash allows
+# (cash-guarded in market.py), while still protecting the melon/cattle cycle.
+CAPS = {WHEAT: 10**9, CARROT: 12, TOMATO: 8, STRAWBERRY: 14, MELON: 10}
 
 
 # Global instance
