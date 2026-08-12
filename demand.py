@@ -98,20 +98,17 @@ MELON_CAP = 14
 
 
 def sheep_cap(state) -> int:
-    """Wool only pays when yarn demand exists: without a YARN_STORE the wool
-    market gluts to the $1 floor. With demand, scale 4 + 3 per extra instance
-    (7 at 2 instances, matching the ladder winner's wool play)."""
+    """Rival targets 12 sheep; we keep floor 6 for fertilizer, adapt up to 12 with yarn."""
     yarn = product_instance_counts(state).get(WOOL, 0)
     if yarn <= 0:
-        return 0
-    return max(4, min(10, 4 + 3 * (yarn - 1)))
+        return 6  # floor for fertilizer value
+    return min(12, 6 + 3 * yarn)
 
 
 def cow_cap(state) -> int:
-    """Cows pay through fertilizer even when milk floors out; scale with milk
-    shop demand (PIZZA_SHOP / ICE_CREAM_SHOP / SMOOTHIE_SHOP)."""
+    """Rival targets 6 cows minimum; we adapt up to 10 with milk demand."""
     milk = product_instance_counts(state).get(MILK, 0)
-    return min(10, 8 + milk)
+    return max(6, min(10, 6 + milk))
 
 
 def carrot_cap(state) -> int:

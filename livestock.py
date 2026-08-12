@@ -22,22 +22,14 @@ from typing import Dict, List, Optional
 from constants import (
     ANIMAL_COST, ANIMAL_PRODUCT, ANIMAL_STRUCTURE,
     ANIMALS, COW, EGG, GOOSE, MILK, SHEEP, WOOL,
+    MILK_PRICE_THRESHOLD, WOOL_PRICE_THRESHOLD, ANIMAL_CASH_BUFFER,
+    DEFAULT_SEASON_DAYS, COOP, PASTURE,
 )
 from gamestate import GameState
 import demand
 
-# Cap concurrent animals per type - now DYNAMIC via demand.py (shop demand
-# adapts the portfolio). Rationale from ladder replay analysis (1.32.6):
-#   goose   0  - never seen in champion farms; egg ROI (~$57/day/animal) is
-#               dwarfed by cow/sheep fertilizer+milk/wool economics
-#   cow    8-10 - milk floors out without milk shops, but each cow still
-#               yields ~33 milk + ~28 fertilizer/season; fertilizer alone pays
-#               the $400 + ~$550 feed investment many times over
-#   sheep 0-10  - wool CRASHES to the $1 floor with no yarn demand (sq-shaped
-#               glut curve); with YARN instances it holds $217+, so scale
-#               4 + 3 per extra instance (7 at 2 instances, the winner's play)
-#   (goose removed: CHAMP_26 ablation; wool re-enabled now that feeding
-#    throughput scales with 14 hands - the blocker in the 1.32.6 G0C8S6 test)
+# Cap concurrent animals per type - rival targets 6 cows + 12 sheep; we keep
+# demand-adaptive floor at those levels.
 def animal_cap(state, animal: str) -> int:
     if animal == GOOSE:
         return 0
@@ -47,15 +39,7 @@ def animal_cap(state, animal: str) -> int:
         return demand.sheep_cap(state)
     return 0
 
-# Steady-state units per day WITH daily CARE (base 1 + banked care bonus on
-# the next production tick). Egg 2/day, cow 3 per 2 days, sheep 4 per 3 days.
-ANIMAL_YIELD_PER_DAY: Dict[str, float] = {GOOSE: 2.0, COW: 1.5, SHEEP: 4.0 / 3.0}
-
-# Day the first scheduled production lands for an animal placed on day 0.
-ANIMAL_FIRST_YIELD_DAY: Dict[str, int] = {GOOSE: 4, COW: 8, SHEEP: 6}
-
-# Buy order: cows are the fertilizer+milk backbone; sheep follow when yarn
-# demand pays for wool.
+# Rival buys 6 cows + 12 sheep; we keep that order and floor.
 BUY_ORDER: List[str] = [COW, SHEEP]
 
 # Stop buying animals late in the season when they cannot pay back.

@@ -16,7 +16,7 @@ from typing import Any, List
 
 from constants import (
     WHEAT, STRAWBERRY, FERTILIZER, DEFAULT_SEASON_DAYS, PRODUCT_BASE,
-    ANIMAL_STRUCTURE, ANIMAL_COST,
+    ANIMAL_STRUCTURE, ANIMAL_COST, COW, SHEEP, MILK, WOOL,
 )
 from crop_lifecycle import CROP_CONFIGS
 from economy import economy, CAPS
@@ -24,25 +24,22 @@ from livestock import livestock
 import evaluator
 from telemetry import log
 
-# Maximum farm hands at any time. Champion hits 14 by day 11.
+# Maximum farm hands at any time. Rival hits 12; we push 14 for late-game.
 MAX_HANDS = 14
 # Max seeds bought per turn (market orders are limited).
 SEED_ORDER_LIMIT = 10
 # Cash we never spend below so we can always fund seeds/hands.
-MIN_CASH_RESERVE = 200
-# Operating buffer we keep above before buying another animal, so crops and
-# feeding never starve on cash (animals must pay back before we expand).
-ANIMAL_CASH_BUFFER = 600
-# Don't buy animals before day 0 so crops get established first.
+MIN_CASH_RESERVE = 100
+# Start animals early (rival: day 0).
 ANIMAL_START_DAY = 0
-# Hire target schedule: ramp to 14 by day 11 (champion pace).
-# Index = day, value = target hands. Missing days interpolate/hold.
+# Hire target: 4@0, 5@3, 7@7, 10@10, 12@11, 14@12 (faster than rival's 12).
 HIRE_TARGET_BY_DAY = {
     0: 4,
     3: 5,
     7: 7,
     10: 10,
-    11: 14,
+    11: 12,
+    12: 14,
 }
 # Land costs: NE, SW, SE (NW is free at start).
 LAND_COSTS = [1000, 2000, 4000]
@@ -169,9 +166,7 @@ class MarketManager:
     def _should_hire(self, state) -> bool:
         if len(state.hands) >= MAX_HANDS:
             return False
-        if state.day >= HIRE_CUTOFF_DAY:
-            return False
-        # Hire target schedule: ramp to 14 by day 11 (champion pace).
+        # Hire target schedule: 4@0, 5@3, 7@7, 10@10, 12@11, 14@12
         target = MAX_HANDS
         for day in sorted(HIRE_TARGET_BY_DAY.keys()):
             if state.day >= day:
@@ -180,12 +175,8 @@ class MarketManager:
                 break
         if len(state.hands) >= target:
             return False
-        # No point hiring if there is almost nothing to do.
-        empty = state.get_empty_count()
-        if empty <= 2 and state.get_plant_count() < 10:
-            return False
         cost = fib(state.hires_today + 1)
-        return state.money >= cost + MIN_CASH_RESERVE + 200
+        return state.money >= cost + 50
 
     def _should_buy_land(self, state) -> bool:
         unlocked = len(state.unlocked_quadrants)
@@ -193,13 +184,14 @@ class MarketManager:
             return False
         if state.day >= LAND_CUTOFF_DAY:
             return False
-        # Still plenty of room in the current quadrant.
-        if state.get_empty_count() > 14:
-            return False
         land_cost = LAND_COSTS[unlocked - 1]
-        # Keep a comfortable buffer after the purchase so seed/hire spending is
-        # never starved (delays the buy until the first melon payout typically).
-        return state.money >= land_cost + 600
+        # Buy on schedule (NE day 6, SW day 9, SE day 12) with immediate planting.
+        if state.day < LAND_SCHEDULE[unlocked - 1]:
+            return False
+        # Must have seeds/hands to plant the new land immediately.
+        if state.get_empty_count() > 14 and state.day < 12:
+            return False
+        return state.money >= land_cost + 400
 
     def _feed_wheat_order(self, state) -> List[List[Any]]:
         """Buy wheat to cover today's remaining animal feeding, if short."""
@@ -218,13 +210,19 @@ class MarketManager:
         return ["BUY_PRODUCT", WHEAT, amount]
 
     def _animal_order(self, state) -> List[List[Any]]:
-        """Buy the next planned animal, if we can afford it and it has a home."""
+        """Buy animals only if prices justify and we have land/structure."""
         if state.day < ANIMAL_START_DAY:
             return None
         animal = livestock.next_to_buy(state, state.money - MIN_CASH_RESERVE)
         if animal is None:
             return None
-        # Keep a comfortable operating buffer so crops/feeding never starve.
+        # Price gate: don't buy if market prices collapsed (shared market protection).
+        prices = state.prices
+        if animal == COW and prices.get(MILK, 0) < MILK_PRICE_THRESHOLD:
+            return None
+        if animal == SHEEP and prices.get(WOOL, 0) < WOOL_PRICE_THRESHOLD:
+            return None
+        # Keep a comfortable operating buffer.
         if state.money < ANIMAL_COST[animal] + ANIMAL_CASH_BUFFER:
             return None
         # Only buy if a structure exists or can be built (empty tile available).
@@ -234,42 +232,47 @@ class MarketManager:
             return None
         return ["BUY_ANIMAL", animal, 1]
 
-    def _seed_orders(self, state) -> List[List[Any]]:
-        crop = economy.best_crop(state)
-        if crop is None:
-            return []
+    # Rival-style fixed planting targets (floor); demand caps are ceiling.
+PLANT_TARGETS = {
+    "WHEAT": 140,
+    "MELON": 12,
+    "STRAWBERRY": 45,
+    "CARROT": 0,
+    "TOMATO": 0,
+}
+
+
+def _seed_orders(self, state) -> List[List[Any]]:
         if state.get_empty_count() <= 0:
             return []
 
-        # Only buy as many seeds as we can actually plant soon: bounded by the
-        # real number of empty tiles, not the theoretical capacity of all hands.
-        empty = state.get_empty_count()
-        if empty <= 0:
-            return []
-        capacity = int((1 + len(state.hands)) * state.turns_per_day / 1.4)
-        overall_left = max(0, min(capacity, empty) - state.get_plant_count())
-        # Seed buys are bound by the static CAPS (cash-discipline guard) rather
-        # than the aspirational demand caps: buying the full 36-plant strawberry
-        # wave up-front bankrupts the cash cycle and starves the melon/cattle
-        # ramp (measured regression). CAPS rows stay low for premium crops.
-        crop_cap = CAPS.get(crop, 10 ** 9)
-        crop_plants = sum(1 for _, _, t in state.iter_plants() if t.crop == crop)
-        crop_left = max(0, min(overall_left, crop_cap - crop_plants))
-        seeds_on_hand = state.seeds.get(crop, 0)
-        need = crop_left - seeds_on_hand
-        if need <= 0:
-            return []
+        orders = []
+        for crop, target in PLANT_TARGETS.items():
+            if target <= 0:
+                continue
+            # Seasonal windows
+            if crop == "MELON" and state.day > 11:
+                continue
+            if crop == "STRAWBERRY" and (state.day < 3 or state.day > 18):
+                continue
 
-        config = CROP_CONFIGS[crop]
-        amount = min(need, SEED_ORDER_LIMIT)
-        cost = amount * config.seed_cost
-        # Premium seeds (strawberry @ $100) need a fatter operating buffer than
-        # cheap seeds: buying them while cash is thin starves the melon/cattle
-        # ramp that funds the mid-game (measured regression when unbounded).
-        reserve = 500 if crop == STRAWBERRY else MIN_CASH_RESERVE
-        if state.money < cost + reserve:
-            return []
-        return [["BUY_SEED", crop, amount]]
+            have_plants = sum(1 for _, _, t in state.iter_plants() if t.crop == crop)
+            have_seeds = state.seeds.get(crop, 0)
+            have_total = have_plants + have_seeds
+            if have_total >= target:
+                continue
+
+            need = target - have_total
+            config = CROP_CONFIGS[crop]
+            amount = min(need, SEED_ORDER_LIMIT)
+            cost = amount * config.seed_cost
+            # Aggressive: low reserve for all seeds
+            if state.money < cost + 50:
+                continue
+            orders.append(["BUY_SEED", crop, amount])
+            if len(orders) >= 3:  # max 3 crops per turn
+                break
+        return orders
 
 
 # Global instance

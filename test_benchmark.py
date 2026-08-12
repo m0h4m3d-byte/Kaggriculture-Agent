@@ -136,7 +136,8 @@ def collect_game(seed, interval, opponent, max_days=None):
                info={"seed": seed})
     env.reset(2)
     opp_self = opponent == "self"
-    if not opp_self:
+    opp_rival = opponent == "rival"
+    if not opp_self and not opp_rival:
         opp = Agent(opponent, env)
 
     t0 = time.perf_counter()
@@ -179,6 +180,9 @@ def collect_game(seed, interval, opponent, max_days=None):
         if env.state[1]["status"] == "ACTIVE":
             if opp_self:
                 a1 = agent_function(obs1)
+            elif opp_rival:
+                from rival_agent import agent_function as rival_fn
+                a1 = rival_fn(obs1)
             else:
                 a1, _ = opp.act(obs1)
         else:
@@ -704,7 +708,7 @@ def run_selfplay(seeds, interval):
 # To cancel the seat-0 market-order race advantage, every seed is played from
 # BOTH seatings and the pair is averaged. A candidate must hold >=99% of
 # possible points (win=1, tie=0.5) across the whole opponent pool to pass.
-MATCH_OPPONENTS = ("starter", "random", "pass")
+MATCH_OPPONENTS = ("starter", "random", "pass", "rival")
 MATCH_THRESHOLD = 0.99
 MATCH_SEEDS_DEFAULT = list(range(12))
 
@@ -763,6 +767,9 @@ def run_match(seeds, interval, opponents=None):
                 env.reset(2)
                 if opponent == "self":
                     opp_agent = agent_function
+                elif opponent == "rival":
+                    from rival_agent import agent_function as rival_fn
+                    opp_agent = rival_fn
                 elif opponent in ("random", "starter", "pass"):
                     opp_agent = None   # builtin: created with the env below
                 else:
