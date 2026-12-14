@@ -1,362 +1,415 @@
-# Kaggriculture
+# Kaggriculture Agent: وكيل مزرعة لمنافسة محاكاة على Kaggle · Kaggriculture Agent: a farm agent for a Kaggle simulation competition
 
-A farming sim where two players compete to maximize their income from farming by selling to a dynamic market.
+[العربية](#arabic) · [English](#english)
 
-## Overview
+---
 
-Each player starts with an empty farm and a small amount of income (seed money, if you will). Each turn, they can perform actions such as moving around the board, purchasing seeds or livestock, planting seeds, watering plants, harvesting produce or animal products, and selling that produce at the market. The game runs for a fixed amount of time representing one season, and the winner is determined by who has the most money in the bank at the end.
+<a id="arabic" name="arabic"></a>
+## العربية
 
-## Object Types
+وكيل يلعب Kaggriculture، منافسة محاكاة على Kaggle يدير فيها لاعبان مزرعة لكل منهما، ويبيعان في سوق مشترك، والفائز من يملك أكبر رصيد في نهاية الموسم. في كل دورة يعيد الوكيل أمرًا واحدًا لكل وحدة في المزرعة، المزارع أولًا ثم الأيدي المستأجرة بترتيبها، ومعها قائمة أوامر السوق. الموسم 720 دورة: 24 دورة في اليوم، و30 يومًا، والمزرعة 10×10 مربعًا مقسمة إلى أربعة أرباع لا يُفتح منها في البداية إلا ربع واحد.
 
-| Type | Yield Type | Seed Cost | Base Market Price | Time to First Yield | Time to Max Yield | Subsequent Yields | Max Yield | Action Cost | Yield / tile / day |
-| :---- | :---- | :---- | :---- | :---- | :---- | :---- | :---- | :---- | :---- |
-| **Wheat** | One-time | 10 | 25 | 2 days | 4 days | none | 6 (4 unfertilized) | 1 | 0.80 |
-| **Carrot** | One-time | 20 | 35 | 2 days | 3 days | none | 4 (3 unfertilized) | 1 | 0.75 |
-| **Tomato** | Ongoing | 50 | 60 | 8 days | 11 days | every day ×4 | 4 | 1 | 0.33 |
-| **Strawberry** | Ongoing | 100 | 120 | 10 days | 16 days | every other day ×4 | 4 | 1 | 0.24 |
-| **Melon** | One-time | 80 | 250 | 10 days | 10 days | none | 6 | 1 | 0.55 |
-| **Goose/Egg** | Ongoing | 300 | 50 | 4 days | NA | every day, indefinitely | 4 held | 1 \+ 1 (build coop) | 1.00 |
-| **Cow/Milk** | Ongoing | 400 | 160 | 8 days | NA | every two days, indefinitely | 6 held | 1 \+ 1 (build pasture) | 0.50 |
-| **Sheep/Wool** | Ongoing | 500 | 200 | 6 days | NA | every three days, indefinitely | 6 held | 1 \+ 1 (build pasture) | 0.33 |
-| **Fertilizer** | NA | 100 | X |  | X | X |  | 1 |  |
+الكود 20 ملفًا من بايثون، نحو 4650 سطرًا، ولا يستخدم شيئًا خارج المكتبة القياسية. مكتبة `kaggle_environments` لا تظهر إلا في السكربتين اللذين يشغّلان المباريات. لا يوجد نموذج مدرَّب ولا بحث، بل قواعد مكتوبة بيد صاحبها ومقاسة على مباريات محلية.
 
-For crops, "Yield / tile / day" is total units harvested divided by the days the tile is occupied, watering daily and harvesting at peak yield. For animals it is the steady-state production rate (`1 / interval`) once the first yield lands; animals keep producing for as long as they are fed, so there is no fixed occupancy to divide by. "Max Yield" for animals is `max_held`, the cap on *unharvested* product sitting on the tile, not a lifetime total.
+المشاركة المرفوعة كانت ملفًا واحدًا مكتفيًا بذاته، لأن مسابقات المحاكاة في Kaggle تطلب ملفًا واحدًا: `main.py` بحجم 551,125 بايت يحوي الوكيل كله. و`main.py` في هذا المستودع 1,309 بايت ويستورد الوحدات العشرين، فالمستودع هو الوكيل نفسه مقسومًا إلى وحدات مقروءة، وليس الملف المرفوع، ولا يمكن رفع هذا التقسيم إلى وحدات كما هو. ولا شيء في المستودع يثبت أن منطقه مطابق للنسخة V85 سطرًا بسطر، فهو النسخة المقسمة إلى وحدات من الوكيل الذي بناه للمسابقة.
 
-Crop "Time to Max Yield" is the age at which yield stops increasing under daily watering, which is not always the end of the bonus window:
+### النتيجة في المسابقة
 
-- **Melon**'s bonus window is ages 6–12, but base 1 plus one unit per watered day reaches the cap of 6 at age 10, so ages 11–12 add nothing. Fertilizing reaches the cap at age 8.
-- **Wheat** and **Carrot** only reach their listed Max Yield of 6 and 4 with fertilizer; watering alone peaks at 4 and 3.
-- **Tomato** and **Strawberry** are ongoing but *not* indefinite: production is capped at 4 scheduled yields (tomato at ages 8–11, strawberry at ages 10, 12, 14, 16), after which the plant decays into a weed.
+| البند | القيمة |
+|---|---|
+| المسابقة | Kaggriculture، منافسة محاكاة على Kaggle |
+| جوائز المسابقة | 50,000 دولار |
+| المشاركون | 21,211 مسجلًا، و11,337 مشاركًا، و10,148 فريقًا، و19,416 مشاركة |
+| اسم الفريق | M0h4m3d-Byte |
+| الترتيب النهائي | 2115 من 10,148 فريقًا |
+| النتيجة النهائية | 4202.9 |
+| النسخة المشتركة أخيرًا | V85، والملف المرفوع اسمه `submission_V85_best.tar.gz` |
+| الملف المرفوع | `main.py` واحد مكتفٍ بذاته، 551,125 بايت |
+| هذا المستودع | الوكيل نفسه مقسومًا إلى 20 وحدة، و`main.py` فيه 1,309 بايت |
 
-All plants must be watered every day. They will turn into weeds if they are not watered for two successive days. All animals must be fed every day using wheat. They will escape and be unrecoverable if they are not fed for two successive days. Wheat is also available to buy at the market and can be purchased at the current market price.
+### كيف يتخذ الوكيل قراره في الدورة
 
-## Actions
+| المرحلة | الملف | ما تفعله |
+|---|---|---|
+| قراءة الملاحظة | `gamestate.py` | تحوّل قاموس الملاحظة إلى كائنات مكتوبة: البلاطات، والسوق، والمخزن، والبذور، والمتاجر المفتوحة |
+| أوامر السوق | `market.py` | تقرر البيع والشراء والتوظيف وشراء الأرض والبذور، مستقلة عن حركة الوحدات |
+| تحليل الحالة | `analysis.py` | عدد الوحدات، وميزانية الحركات، وعدد النباتات والبلاطات الفارغة، والأيام الباقية |
+| حصر الفرص | `opportunity.py` | تجمع كل عمل مفيد هذه الدورة في مجموعات مرتبة: سقي، وعلف، وحصاد، وتربية، وتسميد، ونقل |
+| توزيع الوحدات | `evaluator.py` | تعطي كل وحدة عملًا واحدًا: عمل في مكانها، أو أقرب هدف غير محجوز بحسب الأولوية |
+| الإخراج | `main.py` | تجمع الناتج في القاموس الذي يتوقعه المحيط |
 
-Each turn, the player may take one action. There are 24 turns per day, and 30 days in the season \- 720 total turns.
-
-### Farmer / Farm Hand Action
-
-Each Farmer / Farm Hand can be given an action every turn. Farmer/Farm Hand CAN occupy the same space.
-
-#### Movement
-
-- NORTH, SOUTH, EAST, WEST — Move one cell in that direction. Moves off the edge of the board are no-ops. Locked tiles are passable: a unit may move onto and across unbought quadrants, but tile actions (`PLANT`, `WATER`, `BUILD_*`, etc.) all no-op on a locked tile and consume nothing.
-
-#### Shed
-
-Picks up an item from the shed (must be orthogonally adjacent) into the inventory
-
-- PICKUP `<item>` `[n]` — move up to `n` of `<item>` (default 1) from the shed into the active farmer/hand's inventory. Any item present in the shed is valid (animals, fertilizer, harvested produce, etc.). Seeds live in a separate slot and are never picked up — `PLANT` consumes them directly.
-- DROP — orthogonally adjacent to the shed, dump the active farmer/hand's entire current inventory into the shed. Overflow past `shedCapacity` is discarded. No-op if not shed-adjacent.
-
-#### Plants
-
-- PLANT — Plant a seed purchased from the market  
-  - Seeds are automatically available to all Farmers / Farm Hands   
-  - If you try to plant too many in a specific turn, none are planted  
-    - ie if you have 1 melon seed, but two units do the PLANT MELON command  
-- WATER — Water a plant. This only needs to be done once per day, and subsequent waterings on the same day are a no-op.  
-- HARVEST — Gather produce from a plant. If the plant does not have subsequent yields, it will be removed from the map. Each harvest action will yield at least one unit of the crop, with the potential of additional yield depending on watering and fertilizer (the formula differs by crop type — see harvest yields below). Harvested items are added to the inventory. 
-- FERTILIZE — Fertilize a plant to increase its potential yield (see harvest yields below).  
-  - Doubles the per-day yield bonus for the next 3 days. The bonus only applies on days the plant is also watered (basic needs first).
-
-#### Animals
-
-- PLACE `<item>` `[n]` — Drop items from the active farmer/hand inventory into either a tile or the shed:  
-  - **Animal placement**: standing on a matching unoccupied structure (`GOOSE` on a coop, `SHEEP`/`COW` on a pasture) places one animal from inventory onto the tile. The `n` argument is ignored.  
-  - **Shed drop**: standing orthogonally adjacent to the shed moves up to `n` (default 1) of `<item>` from inventory into the shed. Capped by `shedCapacity`; excess stays in inventory.
-- FEED — Feed an animal using wheat (only needs to be done once per day)  
-- HARVEST — Collect the eggs/milk/wool produced by the animal.   
-- COLLECT\_FERTILIZER — Collect 1 fertilizer from the animal. Every surviving animal makes 1 available at the end of each day, whether or not it was fed or cared for. Uncollected fertilizer does not accumulate, so an animal left alone for five days still yields 1 unit.
-- CARE — Care for an animal (once per day, no-op if already cared for). See animal care below.
-
-#### Animal Care
-
-CARE banks a yield bonus that is paid out on the animal's next scheduled production:
-
-* At end of day, if the animal was both fed AND cared for that day, `pending_care_bonus` increments by 1. Days where the animal was unfed do not bank a bonus (basic needs first).
-* On a scheduled production day, if the animal is fed, the entire banked bonus is added to that production's yield (in addition to the base 1) and the bank resets to 0.
-* If the animal is unfed on the production day, the base 1 unit is still produced, but the banked bonus is not applied and the bank resets to 0.
-* `pending_care_bonus` is capped indirectly by the per-animal `max_held` cap on `yield_units`.
-
-#### Terrain
-
-- BUILD\_COOP \- adds a coop to an unoccupied tile  
-- BUILD\_PASTURE \- add pasture to an unoccupied tile  
-- DIG — Remove a plant from a square to free up space OR remove a weed from a square (does not yield any produce) OR remove an **empty** goose coop / pasture. A coop or pasture with an animal on it cannot be dug; the DIG is a no-op.
-
-#### Other
-
-- PASS — Default if there is nothing to do (optional)
-
-### Market Action
-
-Each turn you can submit up to `maxMarketOrdersPerTurn` (default 10) market actions; any orders past that limit are silently dropped. This is an ordered list and market orders will be processed in order simultaneously (one from each player) while both players have orders.
-
-- BUY\_SEED — Purchase N units of a single item from the market.  
-  - BUY\_SEED WHEAT 1  
-- BUY\_ANIMAL \-   
-  - BUY\_ANIMAL GOOSE 1  
-- BUY\_PRODUCT  
-  - BUY\_PRODUCT WHEAT 1  
-  - BUY\_PRODUCT FERTILIZER 1  
-- SELL — Sell N units of a single item to the market.  
-  - SELL WHEAT 1  
-- HIRE — Hire a farm hand for the day. Cost increases for each extra hand hired on the same day.  
-- BUY\_LAND \- unlock a new 5x5 segment of land to plant on. Increasing in cost.   
-  - Costs are: $1k, $2k, $4k
-
-## Watering / Animal Feed
-
-Plants (and animals) must be watered/fed a minimum of every other day. Watering only needs to be done once per day, and subsequent watering actions are a no-op. In the case of plants not watered for two consecutive days, at the end of the day they turn into a WEED. In the case of animals they escape (unrecoverable).
-
-A new seed starts with `consecutive_unwatered = 1` — the planting day itself counts as the first missed day. A seed planted and left unwatered that same day reaches 2 at the end-of-day refresh and becomes a weed that night, before it grows. There is no grace period for fresh plantings.
-
-A newly placed animal starts with `consecutive_unfed = 0`, so it survives its first day unfed.
-
-Note that watering one-time yield plants during their yield window results in a higher yield. This is NOT true for ongoing yield plants/animals. See below.
-
-## Harvest Yields
-
-Plants will potentially have higher yields based on how well they have been cared for. 
-
-* **One-time crops** (wheat, carrot, melon): Starting at half the plant's `max_yield_day` (Time to Max Yield) rounded up, watering during the bonus window will add one unit per day to the total harvestable yield.  
-  * Fertilized plants add 2 per day instead.  
-* **Ongoing crops** (tomato, strawberry): Scheduled production happens at fixed intervals. The base yield is 1 per scheduled production. If the plant is fertilized AND watered that day, yield is doubled to 2.  
-* Once a plant has hit its maximum lifespan, the total yield available on the plant will reduce by 1 every other turn until it hits 0, at which point the plant becomes a weed.
-  * **One-time crops** reach max lifespan one day after `max_yield_day`.
-  * **Ongoing crops** start decay one day after their cumulative production count reaches `max_yield` (i.e. they've fired enough scheduled productions to hit the cap, regardless of whether the produce has been harvested).
-
-## Map Features
-
-Each player has their own farm with a set number of squares. Players are unable to see the state of the other’s shed, but can see the state of their opponent’s farm.
-
-### Farm Space
-
-- The land near your farm is a `boardSize` × `boardSize` grid (default 10×10), divided into four 5×5 quadrants. At first, your farm covers one quadrant (25% of the squares). For an increasingly large fee, you can buy the neighboring quadrants and eventually cover 100% of the squares.  
-- Each plant or animal occupies one square on the farm.  
-- Players can allocate these squares however they choose between crops and livestock. There are no specific limits per type.  
-- Weeds have a chance of spawning on any empty cells on the farm, and must be cleared before the land can be used for other purposes.  
-- Squares on the farm can be either a plant, a coop/pasture, a weed, or empty.
-
-### Shed (Inventory)
-
-- Functions as an inventory for items that are harvested but not yet sold, or for seeds that have not yet been planted  
-- Farmer and hired farm hands will spawn at the shed at the start of each day  
-- Farmer and hired farm hands drop their inventory at the end of the day in the shed (if there is room)  
-- Limited to 100 items, excluding seeds. Once the shed is full, any further items added (via `PLACE` mid-day or end-of-day inventory drop) are discarded — there is no overflow holding area, so stockpiling on farmer/hand inventories does not bypass the cap.
-
-The shed sits at the center of the board and is not a tile — it never appears in the `tiles` array, whose only values are `None`, `"LOCKED"`, and structure dicts. "Orthogonally adjacent to the shed" means standing on one of the four center tiles, `(half-1, half-1)`, `(half, half-1)`, `(half-1, half)`, `(half, half)` for `half = boardSize // 2`. At the default `boardSize = 10` those are `(4,4)`, `(5,4)`, `(4,5)`, and `(5,5)`, one in each quadrant.
-
-### Farmer/Farm Hand
-
-#### Hiring
-
-- Hiring is a market order (`HIRE`). It costs more every time you want to hire an additional hand each day. At the end of the day all, hands drop inventory at the farm and disappear (need to be re-hired each day)  
-- Cost is `farmHandCostMult * fib(n)` where `n` is the number of hires already made today (fib starts 1, 1, 2, 3, 5, 8, 13, ...).  
-  - With the default `farmHandCostMult = 1`: 1, 1, 2, 3, 5, 8, 13, 21, etc… (resets at the start of each day)  
-- A hired hand appears orthogonally adjacent to the shed in a free space following NWSE. If there are not open spaces, it looks for the one with the least occupants, breaking ties by NWSE preference
-- Spawn placement ignores whether the tile is locked. Since the main farmer starts on `(4,4)`, the least-occupied rule sends the first hire of each day to `(5,4)`, which is locked until the NE quadrant is bought. Locked tiles are passable, so a hand spawned on one can move back to unlocked land.
-
-#### Inventory
-
-- When harvesting or picking items up, they are added to inventory.  
-- Can drop items in the shed  
-- At the end of the day, all items in all inventory will be added to shed inventory (if there is room). Anything that doesn't fit is discarded — overflow is lost.
-
-### Town Buildings
-
-As the season progresses, new shops unlock at regular intervals (every `townShopUnlockInterval` days, default 3). Each unlock is randomly selected from the shops that have not yet been added; once unlocked, a shop stays active for the rest of the game. Total demand grows monotonically as more shops unlock.
-
-Each unlocked shop consumes one of every product it demands every `townShopSellInterval` turns (default 4). So with the default interval, a shop demanding wheat removes 6 wheat from the market per day. Single-product shops consume 2x.
-
-In addition, the town center consumes one of every product (excluding fertilizer) every `townCenterSellInterval` turns (default 12). After day 10 this is increased to 2 of each, and after day 20 it is increased to 4 of each.
-
-| Shop Type | Increases Demand For |
-| :---- | :---- |
-| Bakery | eggs, wheat  |
-| Pizza Shop | milk, tomatoes, wheat |
-| Brunch Spot | eggs, wheat, strawberries |
-| Yarn Store | wool (2x) |
-| Ice Cream Shop | strawberries, milk, wheat |
-| Pet Cafe | carrots (2x) |
-| Smoothie Shop | strawberries, milk |
-| Farmers Market | wheat, carrots, tomatoes, strawberries |
-
-## Market Mechanics
-
-The market has an unlimited supply of seeds and animals at fixed prices. Sell prices, however, move dynamically per resource and persist across days.
-
-Every product (and fertilizer) starts the game with a market inventory of `I0 = 10,000` units, far above any single game's realistic production volume so that inventory is essentially guaranteed to stay positive. The sell price for a product is `base` at `I0`, rises as inventory falls (players buying or town consumption draining supply), and falls as inventory grows (players selling).
-
-### Selling inventory to the market
-
-Players can queue any number of sell or buy orders (for any quantity) in the market action list. Orders are processed concurrently across players, one unit at a time. For example, when both players issue `SELL CARROT 10` first, we take the current carrot price, give both players that price for their first carrot, then add 2 carrots to the market (1 from each player) — which may shift the price — and repeat until both orders complete.
-
-If the sell price has been driven down to `$1` (the price floor), the unit is still purchased but is *not* added to market inventory, so the floor remains responsive to subsequent buys.
-
-### Buying inventory from the market
-
-Only `WHEAT` and `FERTILIZER` can be bought from the market via `BUY_PRODUCT` (other products are sold at the market but not bought back). Selling is unrestricted: every product, including fertilizer collected from animals, can be sold via `SELL`. Two things drain market inventory: town buildings (town center and shops, which consume products for free) and player `BUY_PRODUCT` orders. Buy orders follow the same one-unit-at-a-time concurrent procedure as sell orders. If a player runs out of money mid-order, the order is stopped.
-
-The buy price is quoted at the post-buy inventory and the sell price is quoted at the pre-sell inventory, so an immediate buy followed by a sell of the same item against an otherwise-unchanged market nets exactly zero.
-
-### The Price Function
-
-For each resource the curve is defined by a base price, an anchor throughput `T`, and an independent **shape function** + **target move** for each side of the equilibrium:
-
-```
-price(inv) = base + sign · amp · f(|inv − I0|)
-  sign = +1  if inv < I0   (scarcity → price up)
-  sign = −1  if inv > I0   (glut    → price down)
-  amp  = target · base / f(T)        (derived; not stored)
-  f    ∈ { linear, sq, sqrt, log, log10 }   (log uses ln(1+x), so f(0)=0)
-```
-
-Floored at `$1` and rounded to the nearest dollar.
-
-`T` is the production capacity of a single 5×5 field over a 24-day window at optimal watering with no fertilizer (animal totals are pre-discounted by 30% to account for wheat-feed overhead, and allow one day to build the coop or pasture). The 24-day window is a calibration horizon, not the 30-day season length. It is shorter on purpose: the opening days are setup-heavy and yield little.
-
-`target` says "moving `T` units past `I0` shifts the price by `target × base`." Picking different `f` and `target` on each side lets resources with similar production profiles play very differently strategically — wheat panics on scarcity but absorbs gluts, carrot is the opposite; melon barely reacts to scarcity but crashes hard on overproduction; wool mirrors melon at a smaller scale. Premium resources (base > $100: strawberry, melon, milk, wool) use `above_target > 1`, so even modest gluts drive them straight to the $1 floor — bundling and timing sales matters more for these than for staples.
-
-| Resource | Base | I0 | T | Below func | Below target | Above func | Above target | P(I0−T) | P(I0+T) | P(I0+2T) |
-| ----- | ----- | ----- | ----- | ----- | ----- | ----- | ----- | ----- | ----- | ----- |
-| **Wheat** | 25 | 10,000 | 400 | sqrt | 0.80 | log | 0.20 | $45 | $20 | $19 |
-| **Carrot** | 35 | 10,000 | 450 | log | 0.20 | sqrt | 0.70 | $42 | $10 | $1 |
-| **Tomato** | 60 | 10,000 | 200 | linear | 0.40 | sqrt | 0.60 | $84 | $24 | $9 |
-| **Strawberry** | 120 | 10,000 | 100 | sqrt | 0.70 | linear | 1.60 | $204 | $1 | $1 |
-| **Melon** | 250 | 10,000 | 300 | log | 0.20 | sq | 3.60 | $300 | $1 | $1 |
-| **Egg** | 50 | 10,000 | 332 | linear | 0.40 | log | 0.20 | $70 | $40 | $39 |
-| **Milk** | 160 | 10,000 | 122 | sqrt | 0.60 | linear | 1.60 | $256 | $1 | $1 |
-| **Wool** | 200 | 10,000 | 105 | log | 0.20 | sq | 3.20 | $240 | $1 | $1 |
-| **Fertilizer** | 100 | 10,000 | 200 | linear | 0.40 | linear | 0.40 | $140 | $60 | $20 |
-
-The defaults live in `MARKET_PARAMS` in `kaggriculture.py`. Per-resource overrides (sparse: any subset of `base`, `I0`, `T`, `below_func`, `below_target`, `above_func`, `above_target`) can be supplied at episode creation via `env.configuration["marketParams"]` without touching code, e.g. `{"WOOL": {"above_target": 0.95}}`.
-
-## Turn Processing Order
-
-1. **Action validation** — verify action legality  
-2. **Player actions** — record the actions taken by each player (happening simultaneously)  
-3. **Market actions** \- process market queue in order by player (described above)  
-4. **Town buy actions** \- town center and shops reduce inventory  
-5. **Update observations**  
-   - **Day refresh** — if applicable, update the condition of plants and animals for a new day, and reset their fed/watered to condition to false  
-   - **Market refresh** — modify the price of items on the market based on sells from previous turn  
-   - **Income update** — update the player’s bank based on any buys or sells  
-   - **Farm update** — clear plants that have been harvested, items from the inventory that have been used or sold, add new plants/animals to the farm, etc
-
-## Win Conditions
-
-The win condition is simple- whoever has the greatest number of coins at the end of the season is the winner. It is also possible that the two players will tie.
-
-## Reward
-
-The player who has the most money in the bank at the end of the game wins. Unsold items in the inventory do not count towards that total.
-
-## Observation Format
-
-The top-level observation passed to each agent:
+الناتج كل دورة:
 
 ```py
-{
-  "player": int,           # 0 or 1
-  "day":    int,           # 0-indexed in-game day
-  "hour":   int,           # 0-indexed turn within the day
-  "farms":  [farm, farm],  # public per-player state, indexed by player id (shared)
-  "market": {              # shared
-    "inventory": { "WHEAT": int, "CARROT": int, ... },
-    "prices":    { "WHEAT": int, "CARROT": int, ... },
-  },
-  "town": {                # shared
-    "unlocked_shops": ["BAKERY", ...],
-  },
-  "private": {             # this player only; opponent's private state is not visible
-    "shed":        { "WHEAT": int, "GOOSE": int, "FERTILIZER": int, ... },
-    "seeds":       { "WHEAT": int, "CARROT": int, ... },
-    "inventories": [farmer_inv, hand_inv, ...],  # [0] is the main farmer
-  },
-}
+{"farmer": ["WATER"], "hands": [["SOUTH"], ["HARVEST"]], "market": [["SELL", "WHEAT", 12], ["HIRE"]]}
 ```
 
-Each `farm` dict (public, visible to both players):
+### الملفات
 
-```py
-{
-  "money":              float,
-  "tiles":              [[tile, ...], ...],   # tiles[y][x]
-  "farmer":             [x, y],
-  "hands":              [[x, y], ...],         # hired hands for the current day
-  "unlocked_quadrants": ["NW", ...],          # subset of {"NW","NE","SW","SE"}
-  "hires_today":        int,                  # used to price the next HIRE
-}
+| الملف | ما يفعله | الحالة |
+|---|---|---|
+| `main.py` | نقطة الدخول: يبني الحالة، ثم أوامر السوق، ثم خطة الوحدات | مستخدم |
+| `gamestate.py` | تحويل الملاحظة إلى كائنات، مع خصائص البلاطة ودوال المرور على المزرعة | مستخدم |
+| `constants.py` | أسماء المحاصيل والحيوانات والإجراءات، وتكاليف الشراء، والأسعار الأساسية، وقيم التهيئة الافتراضية | مستخدم |
+| `crop_lifecycle.py` | جدول `CROP_CONFIGS`: تكلفة البذرة، والسعر الأساسي، ويوم أول إنتاج، ويوم الذروة، وعدد الحصادات، ونافذة التسميد | مستخدم جزئيًا |
+| `demand.py` | جدول ما يطلبه كل متجر، وعدّ المتاجر المفتوحة، والحدود العليا للمحاصيل والحيوانات | مستخدم |
+| `economy.py` | جدول الزراعة اليومي، وأهلية التسميد، ومخزون التسميد المحجوز، وقاعدة الحصاد | مستخدم |
+| `livestock.py` | حدود الحيوانات، وترتيب الشراء، وحساب ما تملكه من أبقار وأغنام، والهياكل الناقصة، وطلب العلف | مستخدم |
+| `analysis.py` | أرقام الحالة المشتقة، وقرار هل ما زال يُزرع | مستخدم |
+| `opportunity.py` | بناء قوائم الأعمال المتاحة هذه الدورة | مستخدم |
+| `evaluator.py` | توزيع الوحدات على الأعمال بحسب الأولوية والمسافة | مستخدم |
+| `task.py` | نوع `Task` ومستويات الأولوية | مستخدم جزئيًا |
+| `pathfinding.py` | بحث بالعرض أولًا على كل بلاطات اللوح، وخطوة واحدة نحو الهدف | مستخدم جزئيًا |
+| `planner.py` | يربط التحليل بالفرص ثم بالمقيّم في تسلسل واحد | مستخدم |
+| `market.py` | أوامر البيع والشراء والتوظيف وشراء الأرض والبذور | مستخدم |
+| `telemetry.py` | تسجيل اختياري لكل قرار، متوقف افتراضيًا | مستخدم، متوقف افتراضيًا |
+| `test_benchmark.py` | أداة القياس: مباريات متعددة، وتحليل، وفحص عيوب المنطق | مستخدم |
+| `head_to_head.py` | مباراة بين الوكيل ومنافس محلي، من المقعدين | مستخدم |
+| `rival_agent.py` | منافس مرجعي مكتوب يدويًا يُستخدم أساسًا للمقارنة | مستخدم في القياس |
+| `strategy.py` | محرك أطوار قديم، لم يبقَ له أثر في القرار | غير مستخدم |
+| `actions.py` | باني أوامر قديم، لم يبقَ له أثر في القرار | غير مستخدم |
+
+`AGENTS.md` ليس وصفًا للوكيل، بل دليل البدء الذي نشرته المسابقة: وصف المحيط، وشكل الملاحظة والإجراء، وأوامر Kaggle CLI.
+
+### أوامر السوق
+
+تصدر الأوامر بهذا الترتيب، والمحيط ينفذ 10 أوامر في الدورة ويُسقط الباقي، لذلك تأتي عمليات البيع أولًا:
+
+1. **البيع** لكل صنف في المخزن. لا تُباع الحيوانات أبدًا لأنها في الطريق إلى هيكل. يُحجز من القمح ما يكفي علف اليوم، ومن التسميد ما تحتاجه الأسرّة. والبيع يحدث إذا بلغ السعر الأساسي أو تجاوزه، أو بلغ المخزن 85 قطعة، أو كان اليوم 15 أو بعده والسعر لا يقل عن 80% من الأساسي، أو بلغ اليوم 28 فيُصفّى كل شيء.
+2. **شراء قمح** إذا لم يكفِ المخزن والمحمول لعلف اليوم، بحد 20 وحدة.
+3. **شراء حيوان** إذا كان تحت الحد الأعلى، وقبل اليوم 18، وبعد فحص سعر الحليب أو الصوف، ومع وجود هيكل أو بلاطة فارغة.
+4. **توظيف** حتى 14 يدًا، بجدول: 4 في اليوم 0، و5 في اليوم 3، و7 في اليوم 7، و10 في اليوم 10، و12 في اليوم 11، و14 في اليوم 12. تكلفة اليد التالية تتبع متتالية فيبوناتشي داخل اليوم نفسه.
+5. **شراء أرض** عند فتح ربع جديد، بتكاليف 1000 ثم 2000 ثم 4000، بعد يوم مجدول لكل ربع، وبألا يبقى أكثر من 14 بلاطة فارغة قبل اليوم 12.
+6. **شراء بذور** بحسب أهداف ثابتة: 140 قمحًا، و45 فراولة، و12 شمامًا، مع نافذة لكل محصول، وحد 10 بذور في الأمر، وثلاثة محاصيل كحد أقصى في الدورة.
+
+### كيف يحدد الطلب المحفظة
+
+`demand.py` يقرأ المتاجر المفتوحة من الملاحظة، ويحوّلها إلى طلب يومي لكل منتج: كل متجر يستهلك وحدة من كل منتج يطلبه كل 4 دورات، أي 6 وحدات في اليوم، ومضاعفة لذلك في المتاجر التي تطلب منتجًا واحدًا. من هذا الطلب تُشتق الحدود العليا:
+
+| الصنف | الحد الأعلى المتزامن |
+|---|---|
+| الفراولة | 4 + 12 × عدد المتاجر التي تطلبها، بحد أدنى 16 وأقصى 36 |
+| الشمام | 14 دائمًا |
+| الجزر | صفر إذا لم يطلبه متجر، وإلا من 6 إلى 20 |
+| الطماطم | صفر إذا لم يطلبها متجر، وإلا من 4 إلى 16 |
+| البقر | 6 على الأقل، وحتى 10 بحسب طلب الحليب |
+| الأغنام | 6 على الأقل، وحتى 12 بحسب طلب الصوف |
+| الإوز | صفر، لا يُشترى أبدًا |
+
+### جدول الزراعة
+
+`economy.plant_target` يعطي لكل محصول هدفه في كل يوم، و`plant_queue` يرتب الطلب: فراولة، ثم شمام، ثم جزر، ثم طماطم، ثم قمح.
+
+| المحصول | الأيام | الهدف |
+|---|---|---|
+| القمح | 0 إلى 11 | 5 |
+| القمح | 12 إلى 18 | 13 |
+| القمح | 19 إلى 29 | بلا حد |
+| الشمام | 0 إلى 9 | 10 |
+| الشمام | 10 و11 | 14 |
+| الفراولة | 3 إلى 18 | الحد الأعلى من `demand.py` |
+| الجزر | 0 إلى 24 | الحد الأعلى من `demand.py` |
+| الطماطم | 4 إلى 18 | الحد الأعلى من `demand.py` |
+
+الجدول وحده هو ما يُزرع. في `economy.py` حساب لربحية كل محصول لكل بلاطة في اليوم، مع فحص أن أول إنتاج يقع داخل الموسم، ومعامل ثبات للسعر، وهامش 15% فوق القمح، لكن هذا الحساب لا يُستدعى في هذا الالتزام: `_ranked` معرَّفة ولا يناديها أحد، فالزراعة تتبع جدول الأيام وحدود الطلب وحدهما.
+
+الحصاد أيضًا له قاعدته: المحاصيل ذات الحصاد الواحد تُحصد عند يوم الذروة لا قبل ذلك، إلا الشمام فيُحصد عند أول إنتاج لأن نقد اليوم العاشر هو ما يمول التوسع. والمحاصيل المستمرة تُحصد كلما وجد محصول جاهز.
+
+### الحيوانات
+
+البقر والأغنام يُشترى منها بقدر ما يطلبه السوق، وتُبنى لها الحظائر والمراعي على البلاطات الفارغة. العلف يُشترى من السوق بدل زراعته، لأن تكلفته قريبة من تكلفة زراعته وأسهل في الجدولة، ولأنه ينقص مخزون السوق فيدعم أسعار القمح التي يبيعها الوكيل. الحيوان يُجمع تسميده قبل إطعامه، لأن التسميد له نافذة يوم واحد والعلف له اليوم كله.
+
+### توزيع العمل
+
+الأولوية بين الأعمال في `evaluator.py`:
+
+```
+سقي، علف، حصاد نبات، حصاد حيوان، جمع تسميد، تربية، تسميد، نقل من المخزن، وضع حيوان، بناء، اقتلاع، زراعة، إيداع
 ```
 
-A `tile` is one of:
+قبل ذلك تحاول كل وحدة عملًا في البلاطة التي تقف عليها: حصاد إن كان النبات جاهزًا، فتسميد إن كان يحمل تسميدًا والنبات مؤهل، فسقي إن لم يُسقَ اليوم. وعلى الهيكل: حصاد، فجمع تسميد، فإطعام إن كان يحمل قمحًا، فتربية. وعلى بلاطة المخزن: إيداع إن تجاوز حمله 25 قطعة، أو جلب حيوان إن وُجد له بيت، أو جلب تسميد، أو جلب قمح.
 
-- `None` — empty unlocked tile
-- `"LOCKED"` — tile in a quadrant the player has not yet bought
-- a plant dict:
-  ```py
-  {
-    "kind":                 "PLANT",
-    "crop":                 "WHEAT" | "CARROT" | "TOMATO" | "STRAWBERRY" | "MELON",
-    "planted_day":          int,
-    "watered_today":        bool,   # reset to False each end-of-day
-    "consecutive_unwatered": int,   # 2+ → tile turns to a weed
-    "yield_units":          int,    # units currently harvestable
-    "max_lifespan_step":    int,    # step at which decay begins; -1 for ongoing crops
-    "fertilized_until_day": int,    # last day fertilizer bonus applies; -1 if none
-  }
-  ```
-- a weed dict: `{"kind": "WEED"}`
-- an animal structure dict (coop/pasture, optionally occupied):
-  ```py
-  {
-    "kind":                 "COOP" | "PASTURE",
-    "animal":               "GOOSE" | "COW" | "SHEEP" | None,  # None until PLACEd
-    "placed_day":           int,
-    "yield_units":          int,
-    "fed_today":            bool,
-    "consecutive_unfed":    int,    # 2+ → animal escapes
-    "cared_today":          bool,
-    "fertilizer_available": bool,   # set at end-of-day for every surviving animal; cleared by COLLECT_FERTILIZER
-    "pending_care_bonus":   int,    # banked CARE bonus, applied on the next yield tick
-  }
-  ```
+ثم تُسند بقية الوحدات إلى أقرب هدف غير محجوز، مع حجز الهدف في الدورة نفسها حتى لا تتعارك وحدتان على بلاطة واحدة. وهناك حجزان آخران: وحدة تحمل حيوانًا لا تفعل شيئًا غير وضعه في هيكله، ووحدة تحمل قمحًا أو تسميدًا تبقى لهذا العمل وحده ما دامت هناك حاجة قائمة، حتى لا يسرقها السقي.
 
-## Quick Start
+### الحركة
+
+`pathfinding.py` يبحث بالعرض أولًا على كل بلاطات اللوح. كل بلاطة قابلة للمرور حتى في الأرباع غير المفتوحة، والقيد الوحيد هو حد اللوح، فالمسار خطوة واحدة في كل دورة نحو الهدف.
+
+### ما لا يستخدمه الوكيل
+
+- `actions.py` كامل: باني أوامر لم يعد يُستورد.
+- `strategy.py` كامل: محرك أطوار من نسخة سابقة، حلّ محله جدول الأيام في `economy.py` و`market.py`.
+- `TaskBuilder` في `task.py`، وأربع دوال مساعدة في `pathfinding.py`: `nearest_empty`، و`nearest_plant_needing_water`، و`nearest_ready_harvest`، و`nearest_shed_tile`.
+- الدوال المساعدة الست في `crop_lifecycle.py`: يُستخدم من الملف جدول `CROP_CONFIGS` فقط.
+- `best_crop` و`plantable_crop` و`CAPS` في `economy.py`: `CAPS` ما زال يُستورد في `market.py` ولا يُقرأ.
+- `target_counts` و`care_demand` و`harvest_demand` في `livestock.py`.
+- `_ranked` في `economy.py` وكل ما لا يُستدعى إلا منها: `_score`، و`profit_per_tile_day`، و`is_viable`، و`tile_days`، و`peak_yield`، و`STABILITY`، و`WHEAT_BEAT_MARGIN`، والدالة `crop_cap`.
+- `plant_capacity` في `analysis.py`: يُحسب ويُسجل، ولم يبقَ يدخل في قرار.
+- مزرعة الخصم: تُقرأ وتُعرض في `gamestate.py`، ولا يقرأها أي قرار.
+
+### القياس
+
+`test_benchmark.py` هو أداة القياس والاختبار معًا. يشغّل مباريات ويجمع أرقامًا لكل مباراة: نسبة الفوز، والربح، والإيراد لكل صنف، وتوزيع العمل، وخليط المحاصيل، ومنحنى النقد اليومي، وما بقي حيًا في نهاية الموسم، وزمن كل دورة. وله أوضاع:
+
+| الوضع | ما يفعله |
+|---|---|
+| الافتراضي | عدد من المباريات ضد `starter` أو `random` أو `pass` أو نسخة من الوكيل نفسه، مع تحليل كامل |
+| `--ab` | مقارنة النسخة الحالية بنسخة سابقة في سلوك التوظيف، على بذور ثابتة ومن المقعدين |
+| `--selfplay` | الوكيل ضد نفسه في السوق المشترك، وهو أقرب قياس إلى سلّم المسابقة |
+| `--match` | بوابة معايير: مباريات ضد `starter` و`random` و`pass` و`rival` من المقعدين، ونسبة نقاط لا تقل عن 99% |
+| `--days` | قص الموسم عند يوم معين لاختبار طور واحد بسرعة |
+
+وفي نهاية كل تشغيل يطبع قائمة فحص لعيوب المنطق: استثناءات الوكيل، وتجاوز حد أوامر السوق، وضيق النقد، وامتلاء المخزن، وبيع حيوان كان يجب أن يبقى للتربية، والتوظيف المتأخر، وانقطاع السقي أو العلف في آخر الموسم.
+
+`head_to_head.py` يشغّل مباراة مباشرة بين `main.py` ومنافس محلي، من المقعدين، ويطبع الفارق في كل مباراة. و`rival_agent.py` هو المنافس المرجعي المستخدم في هذين السكربتين. و`telemetry.py` يسجل كل قرار في الذاكرة عند تشغيله بمتغير البيئة `KAGG_TELEMETRY=1`، ولا يغير أي قرار.
+
+### طريقة التشغيل
+
+يحتاج الوكيل بايثون 3.10 أو أحدث، لأن `gamestate.py` يستخدم `dataclass(slots=True)`.
+
+فحص أن الملفات تُحمَّل:
+
+```bash
+python3 -c "from main import agent_function"
+```
+
+تشغيل مباراة محلية:
 
 ```py
 from kaggle_environments import make
 
-
-def my_agent(obs):
-    # Buy one wheat seed on the very first turn, then PASS forever after.
-    if obs.get("step", 0) == 0:
-        return {"farmer": ["PASS"], "market": [["BUY_SEED", "WHEAT", 1]]}
-    return {"farmer": ["PASS"], "market": []}
-
-
-env = make("kaggriculture", configuration={"episodeSteps": 200})
-env.run([my_agent, "random"])
-env.render(mode="ipython", width=800, height=800)
+env = make("kaggriculture", configuration={"episodeSteps": 720})
+env.run(["main.py", "starter"])
+print([(s.status, s.reward) for s in env.steps[-1]])
 ```
 
-## Configuration Defaults
+القياس:
 
-Per-crop seed costs and per-product base prices are not configurable; they are documented in the Object Types and Price Function tables above. The configurable knobs are:
+```bash
+python test_benchmark.py --games 20 --opponent starter
+python test_benchmark.py --match --seeds 0 1 2 3
+python test_benchmark.py --selfplay
+python head_to_head.py --seeds 0 1 2 3
+```
 
-| Parameter | Default | Description |
-| :---- | :---- | :---- |
-| episodeSteps | 720 | Total turns in the season (24 turns × 30 days) |
-| boardSize | 10 | Width and height (in tiles) of each player's square farm. Advanced uses 10 = four 5x5 quadrants |
-| startingMoney | 3000 | Coins each player starts with |
-| maxMarketOrdersPerTurn | 10 | Maximum number of market orders processed per player per turn; extras are silently dropped |
-| turnsPerDay | 24 | Number of turns that make up one in-game day |
-| shedCapacity | 100 | Max non-seed items the shed can hold; overflow at end-of-day drop is discarded |
-| weedSpawnChance | 0.005 | Per-tile probability of a weed spawning on an empty unlocked tile during end-of-day refresh |
-| townShopUnlockInterval | 3 | Days between successive town shop unlocks |
-| townShopSellInterval | 4 | Turns between consumption ticks by every unlocked town shop |
-| townCenterSellInterval | 12 | Turns between consumption ticks by the town center |
-| seed | null | Optional input seed for deterministic episode generation; cleared from config after read so it stays out of agent observations |
+محيط `kaggriculture` نفسه يأتي مع المسابقة. النسخ المنشورة من `kaggle-environments` التي فُحصت، حتى 1.25.9، لا تحتويه، فالسكربتان اللذان يشغّلان المباريات يعملان حيث يكون هذا المحيط مثبتًا.
 
+### حالة المستودع
+
+- المستودع لا يثبت أن منطقه مطابق للنسخة V85: المرفوع ملف واحد مدمج بحجم 551 كيلوبايت، وهذا المستودع نسخة مقسمة إلى وحدات. والملف المرفوع محفوظ كما هو في `submission/submission_V85_best.tar.gz`.
+- المستودع يُستورد ويبني الوكيل: `python -c "import main"` ينجح. كان الالتزام الأخير لا يعمل كما هو، فسُدَّت الأسماء الناقصة (`MILK_PRICE_THRESHOLD` و`WOOL_PRICE_THRESHOLD` و`ANIMAL_CASH_BUFFER` في `constants.py`، و`LAND_SCHEDULE` في `market.py`)، ونُقلت `_seed_orders` إلى داخل `MarketManager`.
+- `head_to_head.py` يأخذ مجلد المنافس من `--rival-dir` أو من متغير البيئة `KAG_RIVAL_DIR`، بعد أن كان مسار ويندوز ثابتًا على جهاز صاحب المستودع.
+- حجم اللوح، وعدد الدورات في اليوم، وطول الموسم تُقرأ من `constants.py` لا من الملاحظة، فلو تغيّرت التهيئة في المباراة لقُرئت شبكة بالحجم الخطأ.
+- شراء البذور يتبع أهدافًا ثابتة في `market.py` داخل `PLANT_TARGETS`، والزراعة تتبع `economy.plant_target`، فالسياسيتان غير متوافقتين: يُشترى القمح حتى 140 نبتة، ويُزرع بخمس نبتات في الأيام الأولى.
+- وضع `--ab` في `test_benchmark.py` لم يبقَ يغيّر شيئًا: يبدّل `HIRE_CUTOFF_DAY`، وهو معرَّف في `market.py` ولم يبقَ يُقرأ.
+- لا يوجد `requirements.txt` ولا رخصة ولا اختبارات وحدة. `test_benchmark.py` هو الاختبار.
+
+### قواعد اللعبة
+
+قواعد المسابقة نفسها، كما نشرتها، في [docs/game-rules.md](docs/game-rules.md). ومحيط اللعبة وشكل الملاحظة وأوامر Kaggle CLI في [AGENTS.md](AGENTS.md).
+
+---
+
+<a id="english" name="english"></a>
+## English
+
+An agent that plays Kaggriculture, a Kaggle simulation competition in which two players each run a farm, sell into one shared market, and the larger bank at the end of the season wins. Every turn the agent returns one action for each unit on the farm, the farmer first and then the hired hands in order, plus a list of market orders. A season is 720 turns: 24 turns a day for 30 days, on a 10 by 10 farm of four quadrants, only one of which is unlocked at the start.
+
+The code is 20 Python files, about 4,650 lines, and it uses nothing outside the standard library. `kaggle_environments` appears only in the two scripts that run games. There is no trained model and no search: the agent is hand-written rules, measured against local games.
+
+The uploaded submission was one self-contained file, because Kaggle simulation competitions take a single file: a `main.py` of 551,125 bytes with the whole agent inside it. The `main.py` in this repository is 1,309 bytes and imports the 20 modules, so this is the same agent split into readable modules, not the uploaded file, and the module layout here could not be submitted as it stands. Nothing here proves the logic in the repository matches V85 line for line; it is the modular version of the agent he built for the competition.
+
+### Competition result
+
+| Item | Value |
+|---|---|
+| Competition | Kaggriculture, a Kaggle simulation competition |
+| Prize pool | $50,000 |
+| Field | 21,211 entrants, 11,337 participants, 10,148 teams, 19,416 submissions |
+| Team name | M0h4m3d-Byte |
+| Final rank | 2115 of 10,148 teams |
+| Final score | 4202.9 |
+| Version submitted last | V85, uploaded as `submission_V85_best.tar.gz` |
+| Uploaded file | one self-contained `main.py`, 551,125 bytes |
+| This repository | the same agent split into 20 modules, with a 1,309 byte `main.py` |
+
+### How a turn is decided
+
+| Stage | File | What it does |
+|---|---|---|
+| Read the observation | `gamestate.py` | Turns the observation dict into typed objects: tiles, market, shed, seeds, unlocked shops |
+| Market orders | `market.py` | Decides selling, buying, hiring, land and seeds, independently of unit movement |
+| State analysis | `analysis.py` | Unit count, action budget, plant and empty-tile counts, days left |
+| Opportunity list | `opportunity.py` | Collects every useful job this turn into groups: water, feed, harvest, animal work, fertilize, hauling |
+| Unit assignment | `evaluator.py` | Gives every unit one action: a job under its feet, or the nearest unclaimed target by priority |
+| Output | `main.py` | Assembles the dict the environment expects |
+
+The return value each turn:
+
+```py
+{"farmer": ["WATER"], "hands": [["SOUTH"], ["HARVEST"]], "market": [["SELL", "WHEAT", 12], ["HIRE"]]}
+```
+
+### Files
+
+| File | What it does | Status |
+|---|---|---|
+| `main.py` | Entry point: builds the state, then market orders, then the unit plan | used |
+| `gamestate.py` | Parses the observation into objects, with tile properties and farm iterators | used |
+| `constants.py` | Names for crops, animals and actions, purchase costs, base prices, config defaults | used |
+| `crop_lifecycle.py` | The `CROP_CONFIGS` table: seed cost, base price, first yield day, peak day, yield count, fertilize window | partly used |
+| `demand.py` | What each shop consumes, shop instance counting, crop and animal caps | used |
+| `economy.py` | The daily planting schedule, fertilize eligibility, the fertilizer reserve, the harvest rule | used |
+| `livestock.py` | Animal caps, buy order, what you own, missing structures, feed demand | used |
+| `analysis.py` | Derived state numbers, and whether the farm still plants | used |
+| `opportunity.py` | Builds the job lists available this turn | used |
+| `evaluator.py` | Assigns units to jobs by priority and distance | used |
+| `task.py` | The `Task` type and its priority levels | partly used |
+| `pathfinding.py` | Breadth-first search over every tile, one step toward the target | partly used |
+| `planner.py` | Chains analysis, opportunities and assignment into one call | used |
+| `market.py` | Sell, buy, hire, land and seed orders | used |
+| `telemetry.py` | Optional per-decision logging, off by default | used, off by default |
+| `test_benchmark.py` | The measurement tool: many games, analytics, logic-flaw checks | used |
+| `head_to_head.py` | One agent against a local rival, both seatings | used |
+| `rival_agent.py` | A hand-written reference opponent used as a baseline | used by the benchmark |
+| `strategy.py` | An older phase engine, no longer reached by any decision | unused |
+| `actions.py` | An older action builder, no longer reached by any decision | unused |
+
+`AGENTS.md` is not a description of the agent. It is the getting-started guide the competition published: the environment, the observation and action formats, and the Kaggle CLI commands.
+
+### Market orders
+
+Orders go out in this order, and the environment processes 10 per turn and drops the rest, so sells come first:
+
+1. **Sell** every item in the shed. Animals are never sold, because they are on their way to a structure. Wheat is held back to cover today's feeding, and fertilizer is held back for the beds that need it. A sale happens when the price reaches or passes the base price, or the shed holds 85 items, or it is day 15 or later and the price is at least 80% of base, or it is day 28 and everything is liquidated.
+2. **Buy wheat** when the shed and the carried load cannot cover today's feeding, up to 20 units.
+3. **Buy an animal** while under the cap and before day 18, after a price check on milk or wool, and only when a structure or an empty tile can take it.
+4. **Hire** up to 14 hands on a schedule: 4 on day 0, 5 on day 3, 7 on day 7, 10 on day 10, 12 on day 11, 14 on day 12. Each further hire that day costs the next Fibonacci number.
+5. **Buy land** to open the next quadrant, at 1000, then 2000, then 4000, after that quadrant's scheduled day, and only when 14 or fewer empty tiles are waiting before day 12.
+6. **Buy seeds** against fixed targets: 140 wheat, 45 strawberry, 12 melon, each inside its own day window, at most 10 seeds per order and 3 crops per turn.
+
+### How demand sets the portfolio
+
+`demand.py` reads the unlocked shops from the observation and turns them into daily demand per product: every shop consumes one unit of each product it wants every 4 turns, which is 6 units a day, doubled for shops that want a single product. The caps come from that demand:
+
+| Item | Concurrent cap |
+|---|---|
+| Strawberry | 4 + 12 × the shops that want it, at least 16 and at most 36 |
+| Melon | 14 always |
+| Carrot | zero with no shop demand, otherwise 6 to 20 |
+| Tomato | zero with no shop demand, otherwise 4 to 16 |
+| Cow | at least 6, up to 10 with milk demand |
+| Sheep | at least 6, up to 12 with wool demand |
+| Goose | zero, never bought |
+
+### The planting schedule
+
+`economy.plant_target` gives each crop its target for the day, and `plant_queue` orders the work: strawberry, then melon, then carrot, then tomato, then wheat.
+
+| Crop | Days | Target |
+|---|---|---|
+| Wheat | 0 to 11 | 5 |
+| Wheat | 12 to 18 | 13 |
+| Wheat | 19 to 29 | unbounded |
+| Melon | 0 to 9 | 10 |
+| Melon | 10 and 11 | 14 |
+| Strawberry | 3 to 18 | the cap from `demand.py` |
+| Carrot | 0 to 24 | the cap from `demand.py` |
+| Tomato | 4 to 18 | the cap from `demand.py` |
+
+The table alone decides what gets planted. `economy.py` also carries a profit-per-tile-day ranking for every crop, with a check that the first yield falls inside the season, a price-stability factor, and a 15% margin over wheat, but nothing reaches it at this commit: `_ranked` is defined and never called, so planting follows the day table and the demand caps only.
+
+Harvesting has its own rule: one-time crops are harvested at their peak day and not before, except melon, which is harvested at its first yield because the day-10 cash is what funds the expansion. Ongoing crops are harvested whenever a scheduled yield is waiting.
+
+### Animals
+
+Cows and sheep are bought up to what demand supports, and coops and pastures are built on empty tiles. Feed is bought rather than grown, because its cost is close to growing it, it is easier to schedule, and buying it drains market inventory, which supports the agent's own wheat sales. An animal's fertilizer is collected before it is fed, because fertilizer has a one-day window and feeding has the whole day.
+
+### Work assignment
+
+The priority order in `evaluator.py`:
+
+```
+water, feed, harvest plant, harvest animal, collect fertilizer, care, fertilize, pickup, place animal, build, dig, plant, drop
+```
+
+Before that, every unit tries a job on the tile it stands on: harvest if the plant is ready, then fertilize if it carries fertilizer and the plant is eligible, then water if the plant is dry today. On a structure: harvest, then collect fertilizer, then feed if it carries wheat, then care. On a shed tile: drop if it carries more than 25 items, or fetch an animal that already has a home, or fetch fertilizer, or fetch wheat.
+
+The remaining units go to the nearest unclaimed target, and the target is claimed for the turn so two units never chase the same tile. Two more holds apply: a unit carrying an animal does nothing but place it in its structure, and a unit carrying wheat or fertilizer stays on that job while the need lasts, so watering does not steal it.
+
+### Movement
+
+`pathfinding.py` runs a breadth-first search over every tile. Every tile is passable, including the quadrants that are not unlocked yet, and the only constraint is the board edge, so a unit steps once per turn toward its target.
+
+### What is not used
+
+- `actions.py` in full: an action builder that is no longer imported.
+- `strategy.py` in full: a phase engine from an earlier version, replaced by the day schedules in `economy.py` and `market.py`.
+- `TaskBuilder` in `task.py`, and four helpers in `pathfinding.py`: `nearest_empty`, `nearest_plant_needing_water`, `nearest_ready_harvest`, `nearest_shed_tile`.
+- The six helper functions in `crop_lifecycle.py`: only the `CROP_CONFIGS` table is used from that file.
+- `best_crop`, `plantable_crop` and `CAPS` in `economy.py`: `CAPS` is still imported by `market.py` and never read.
+- `target_counts`, `care_demand` and `harvest_demand` in `livestock.py`.
+- `_ranked` in `economy.py`, and everything only it reaches: `_score`, `profit_per_tile_day`, `is_viable`, `tile_days`, `peak_yield`, `STABILITY`, `WHEAT_BEAT_MARGIN`, and the `crop_cap` function.
+- `plant_capacity` in `analysis.py`: computed and logged, no longer part of a decision.
+- The opponent's farm: parsed and exposed by `gamestate.py`, and read by no decision.
+
+### Measuring it
+
+`test_benchmark.py` is both the benchmark and the test suite. It runs games and collects numbers per game: win rate, profit, revenue by item, how labor was spent, the crop mix, the daily cash curve, what was still alive at the end of the season, and the time each turn took. Its modes:
+
+| Mode | What it does |
+|---|---|
+| default | N games against `starter`, `random`, `pass` or the agent itself, with the full analytics |
+| `--ab` | the current version against an earlier hiring behavior, on fixed seeds, both seatings |
+| `--selfplay` | the agent against itself in the shared market, the closest local stand-in for the ladder |
+| `--match` | a criterion gate: games against `starter`, `random`, `pass` and `rival` from both seatings, at 99% points or better |
+| `--days` | cuts the season at a given day to stress one phase quickly |
+
+Every run ends with a logic-flaw checklist: agent exceptions, market-order cap overflow, a bankroll squeeze, shed overflow, selling a live animal, late hiring, and watering or feeding gaps at the end of the season.
+
+`head_to_head.py` plays `main.py` against a local rival from both seatings and prints the margin per game. `rival_agent.py` is the reference opponent those two scripts use. `telemetry.py` records every decision in memory when started with `KAGG_TELEMETRY=1`, and cannot change a decision.
+
+### How to run
+
+The agent needs Python 3.10 or newer, because `gamestate.py` uses `dataclass(slots=True)`.
+
+Check that the files load:
+
+```bash
+python3 -c "from main import agent_function"
+```
+
+Run one local game:
+
+```py
+from kaggle_environments import make
+
+env = make("kaggriculture", configuration={"episodeSteps": 720})
+env.run(["main.py", "starter"])
+print([(s.status, s.reward) for s in env.steps[-1]])
+```
+
+Measure it:
+
+```bash
+python test_benchmark.py --games 20 --opponent starter
+python test_benchmark.py --match --seeds 0 1 2 3
+python test_benchmark.py --selfplay
+python head_to_head.py --seeds 0 1 2 3
+```
+
+The `kaggriculture` environment itself ships with the competition. The published `kaggle-environments` releases checked, up to 1.25.9, do not include it, so the two scripts that run games work where that environment is installed.
+
+### State of the repository
+
+- Nothing in the repository proves its logic matches V85: the upload was one inlined file of 551 KB and this is a modular version of it. The uploaded file itself is kept unchanged at `submission/submission_V85_best.tar.gz`.
+- The repository imports and builds the agent: `python -c "import main"` succeeds. The last commit did not run as committed, so the missing names were defined (`MILK_PRICE_THRESHOLD`, `WOOL_PRICE_THRESHOLD` and `ANIMAL_CASH_BUFFER` in `constants.py`, `LAND_SCHEDULE` in `market.py`) and `_seed_orders` was moved inside `MarketManager`.
+- `head_to_head.py` takes the opponent folder from `--rival-dir` or the `KAG_RIVAL_DIR` environment variable, where it used to hold a fixed Windows path from the author's machine.
+- Board size, turns per day and season length are read from `constants.py` rather than from the observation, so a different match configuration would be read against the wrong grid.
+- Seed buying follows the fixed targets in `market.py` (`PLANT_TARGETS`), while planting follows `economy.plant_target`, so the two policies are not reconciled: wheat is bought up to 140 plants and planted at five in the early days.
+- The `--ab` mode in `test_benchmark.py` no longer changes anything: it switches `HIRE_CUTOFF_DAY`, which is defined in `market.py` and no longer read.
+- There is no `requirements.txt`, no license, and no unit tests. `test_benchmark.py` is the test suite.
+
+### Game rules
+
+The competition's own rules are in [docs/game-rules.md](docs/game-rules.md). The environment, the observation format and the Kaggle CLI are in [AGENTS.md](AGENTS.md).
