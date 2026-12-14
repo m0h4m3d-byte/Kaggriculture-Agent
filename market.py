@@ -49,6 +49,8 @@ LAND_COSTS = [1000, 2000, 4000]
 # collecting, while hand #14 costs only $21/day. Hire through end of season.
 HIRE_CUTOFF_DAY = DEFAULT_SEASON_DAYS
 LAND_CUTOFF_DAY = DEFAULT_SEASON_DAYS - 10
+# Buy land on schedule: NE day 6, SW day 9, SE day 12.
+LAND_SCHEDULE = [6, 9, 12]
 
 
 def fib(n: int) -> int:
