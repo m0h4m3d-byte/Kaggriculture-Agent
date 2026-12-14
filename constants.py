@@ -309,6 +309,13 @@ DEFAULT_SHED_CAPACITY = 100
 
 DEFAULT_MAX_MARKET_ORDERS = 10
 
+# Animal price gates and cash buffer (used by market.py).
+# Milk and wool prices below these levels make an animal purchase not worth it.
+MILK_PRICE_THRESHOLD = 100
+WOOL_PRICE_THRESHOLD = 100
+# Operating cash kept on top of an animal's price before buying it.
+ANIMAL_CASH_BUFFER = 100
+
 DEFAULT_WEED_SPAWN_CHANCE = 0.005
 
 DEFAULT_TOWN_UNLOCK_INTERVAL = 3

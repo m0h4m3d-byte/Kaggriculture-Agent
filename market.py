@@ -17,6 +17,7 @@ from typing import Any, List
 from constants import (
     WHEAT, STRAWBERRY, FERTILIZER, DEFAULT_SEASON_DAYS, PRODUCT_BASE,
     ANIMAL_STRUCTURE, ANIMAL_COST, COW, SHEEP, MILK, WOOL,
+    MILK_PRICE_THRESHOLD, WOOL_PRICE_THRESHOLD, ANIMAL_CASH_BUFFER,
 )
 from crop_lifecycle import CROP_CONFIGS
 from economy import economy, CAPS
@@ -232,17 +233,7 @@ class MarketManager:
             return None
         return ["BUY_ANIMAL", animal, 1]
 
-    # Rival-style fixed planting targets (floor); demand caps are ceiling.
-PLANT_TARGETS = {
-    "WHEAT": 140,
-    "MELON": 12,
-    "STRAWBERRY": 45,
-    "CARROT": 0,
-    "TOMATO": 0,
-}
-
-
-def _seed_orders(self, state) -> List[List[Any]]:
+    def _seed_orders(self, state) -> List[List[Any]]:
         if state.get_empty_count() <= 0:
             return []
 
@@ -277,3 +268,13 @@ def _seed_orders(self, state) -> List[List[Any]]:
 
 # Global instance
 market_manager = MarketManager()
+
+
+# Rival-style fixed planting targets (floor); demand caps are ceiling.
+PLANT_TARGETS = {
+    "WHEAT": 140,
+    "MELON": 12,
+    "STRAWBERRY": 45,
+    "CARROT": 0,
+    "TOMATO": 0,
+}

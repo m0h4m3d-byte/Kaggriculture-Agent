@@ -11,7 +11,7 @@ import sys
 import time
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-RIVAL_DIR = r"C:\Users\muham\OneDrive\Desktop\test-kaggriculture"
+RIVAL_DIR = os.environ.get("KAG_RIVAL_DIR", "")
 
 
 def load_agent(path):
@@ -50,10 +50,15 @@ def main():
                     help="deterministic seeds (both seatings each)")
     ap.add_argument("--swap", action="store_true",
                     help="only the flipped seating (rival at seat 0)")
+    ap.add_argument("--rival-dir", default=RIVAL_DIR,
+                    help="folder holding the rival agent's main.py "
+                         "(default: the KAG_RIVAL_DIR environment variable)")
     args = ap.parse_args()
+    if not args.rival_dir:
+        ap.error("--rival-dir is required (or set KAG_RIVAL_DIR)")
 
     ours = load_agent(os.path.join(ROOT, "main.py"))
-    theirs = load_agent(os.path.join(RIVAL_DIR, "main.py"))
+    theirs = load_agent(os.path.join(args.rival_dir, "main.py"))
 
     rows = []
     t0 = time.perf_counter()

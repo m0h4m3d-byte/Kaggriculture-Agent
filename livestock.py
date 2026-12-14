@@ -22,7 +22,6 @@ from typing import Dict, List, Optional
 from constants import (
     ANIMAL_COST, ANIMAL_PRODUCT, ANIMAL_STRUCTURE,
     ANIMALS, COW, EGG, GOOSE, MILK, SHEEP, WOOL,
-    MILK_PRICE_THRESHOLD, WOOL_PRICE_THRESHOLD, ANIMAL_CASH_BUFFER,
     DEFAULT_SEASON_DAYS, COOP, PASTURE,
 )
 from gamestate import GameState
