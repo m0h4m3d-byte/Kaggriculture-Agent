@@ -12,7 +12,7 @@ Orders are capped at maxMarketOrdersPerTurn by the environment; extras are
 silently dropped, so sells come first.
 """
 
-from typing import Any, List
+from typing import Any, List, Optional
 
 from constants import (
     WHEAT, STRAWBERRY, FERTILIZER, DEFAULT_SEASON_DAYS, PRODUCT_BASE,
@@ -196,7 +196,7 @@ class MarketManager:
             return False
         return state.money >= land_cost + 400
 
-    def _feed_wheat_order(self, state) -> List[List[Any]]:
+    def _feed_wheat_order(self, state) -> Optional[List[Any]]:
         """Buy wheat to cover today's remaining animal feeding, if short."""
         demand = livestock.feed_demand(state)
         if demand <= 0:
@@ -212,7 +212,7 @@ class MarketManager:
             return None
         return ["BUY_PRODUCT", WHEAT, amount]
 
-    def _animal_order(self, state) -> List[List[Any]]:
+    def _animal_order(self, state) -> Optional[List[Any]]:
         """Buy animals only if prices justify and we have land/structure."""
         if state.day < ANIMAL_START_DAY:
             return None
