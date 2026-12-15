@@ -9,9 +9,9 @@
 
 وكيل يلعب Kaggriculture، منافسة محاكاة على Kaggle يدير فيها لاعبان مزرعة لكل منهما، ويبيعان في سوق مشترك، والفائز من يملك أكبر رصيد في نهاية الموسم. في كل دورة يعيد الوكيل أمرًا واحدًا لكل وحدة في المزرعة، المزارع أولًا ثم الأيدي المستأجرة بترتيبها، ومعها قائمة أوامر السوق. الموسم 720 دورة: 24 دورة في اليوم، و30 يومًا، والمزرعة 10×10 مربعًا مقسمة إلى أربعة أرباع لا يُفتح منها في البداية إلا ربع واحد.
 
-الكود 20 ملفًا من بايثون، نحو 4650 سطرًا، ولا يستخدم شيئًا خارج المكتبة القياسية. مكتبة `kaggle_environments` لا تظهر إلا في السكربتين اللذين يشغّلان المباريات. لا يوجد نموذج مدرَّب ولا بحث، بل قواعد مكتوبة بيد صاحبها ومقاسة على مباريات محلية.
+الكود 20 ملفًا من بايثون، نحو 4650 سطرًا، ولا يستخدم شيئًا خارج المكتبة القياسية. مكتبة `kaggle_environments` لا تظهر إلا في السكربتين اللذين يشغّلان المباريات. لا يوجد نموذج مدرَّب ولا بحث، بل قواعد كتبتُها بنفسي في هذا المستودع وقِستُها على مباريات محلية.
 
-المشاركة المرفوعة كانت ملفًا واحدًا مكتفيًا بذاته، لأن مسابقات المحاكاة في Kaggle تطلب ملفًا واحدًا: `main.py` بحجم 551,125 بايت يحوي الوكيل كله. و`main.py` في هذا المستودع 1,309 بايت ويستورد الوحدات العشرين، فالمستودع هو الوكيل نفسه مقسومًا إلى وحدات مقروءة، وليس الملف المرفوع، ولا يمكن رفع هذا التقسيم إلى وحدات كما هو. ولا شيء في المستودع يثبت أن منطقه مطابق للنسخة V85 سطرًا بسطر، فهو النسخة المقسمة إلى وحدات من الوكيل الذي بناه للمسابقة.
+المشاركة المرفوعة كانت ملفًا واحدًا مكتفيًا بذاته، لأن مسابقات المحاكاة في Kaggle تطلب ملفًا واحدًا: `main.py` بحجم 551,125 بايت يحوي الوكيل كله. و`main.py` في هذا المستودع 1,309 بايت ويستورد الوحدات العشرين، فهذا المستودع تنفيذي المستقل، كتبته بنفسي موزعًا على وحدات، وليس الملف المرفوع، ولا يمكن رفع هذا التقسيم إلى وحدات كما هو. أما حزمة V85 المرفوعة فشيء آخر: ملف واحد مدمج مبني على دفاتر Kaggle عامة برخصة Apache-2.0، وأسماء أصحابها مذكورة داخل الملف، وفوقها طبقة من خمس قواعد أضفتها أنا.
 
 ### النتيجة في المسابقة
 
@@ -25,7 +25,7 @@
 | النتيجة النهائية | 4202.9 |
 | النسخة المشتركة أخيرًا | V85، والملف المرفوع اسمه `submission_V85_best.tar.gz` |
 | الملف المرفوع | `main.py` واحد مكتفٍ بذاته، 551,125 بايت |
-| هذا المستودع | الوكيل نفسه مقسومًا إلى 20 وحدة، و`main.py` فيه 1,309 بايت |
+| هذا المستودع | تنفيذي المستقل في 20 ملفًا، و`main.py` فيه 1,309 بايت |
 
 ### كيف يتخذ الوكيل قراره في الدورة
 
@@ -196,7 +196,7 @@ python head_to_head.py --seeds 0 1 2 3
 
 ### حالة المستودع
 
-- المستودع لا يثبت أن منطقه مطابق للنسخة V85: المرفوع ملف واحد مدمج بحجم 551 كيلوبايت، وهذا المستودع نسخة مقسمة إلى وحدات. والملف المرفوع محفوظ كما هو في `submission/submission_V85_best.tar.gz`.
+- المستودع تنفيذ مستقل وليس تفكيكًا للنسخة V85: المرفوع ملف واحد مدمج بحجم 551 كيلوبايت، مبني على دفاتر عامة برخصة Apache-2.0 وفوقها طبقة قواعد أضفتها أنا، وهذا المستودع كتبته بنفسي كوحدات. والملف المرفوع محفوظ كما هو في `submission/submission_V85_best.tar.gz`، فأسماء أصحاب الدفاتر تبقى ظاهرة فيه.
 - المستودع يُستورد ويبني الوكيل: `python -c "import main"` ينجح. كان الالتزام الأخير لا يعمل كما هو، فسُدَّت الأسماء الناقصة (`MILK_PRICE_THRESHOLD` و`WOOL_PRICE_THRESHOLD` و`ANIMAL_CASH_BUFFER` في `constants.py`، و`LAND_SCHEDULE` في `market.py`)، ونُقلت `_seed_orders` إلى داخل `MarketManager`.
 - `head_to_head.py` يأخذ مجلد المنافس من `--rival-dir` أو من متغير البيئة `KAG_RIVAL_DIR`، بعد أن كان مسار ويندوز ثابتًا على جهاز صاحب المستودع.
 - حجم اللوح، وعدد الدورات في اليوم، وطول الموسم تُقرأ من `constants.py` لا من الملاحظة، فلو تغيّرت التهيئة في المباراة لقُرئت شبكة بالحجم الخطأ.
@@ -215,9 +215,9 @@ python head_to_head.py --seeds 0 1 2 3
 
 An agent that plays Kaggriculture, a Kaggle simulation competition in which two players each run a farm, sell into one shared market, and the larger bank at the end of the season wins. Every turn the agent returns one action for each unit on the farm, the farmer first and then the hired hands in order, plus a list of market orders. A season is 720 turns: 24 turns a day for 30 days, on a 10 by 10 farm of four quadrants, only one of which is unlocked at the start.
 
-The code is 20 Python files, about 4,650 lines, and it uses nothing outside the standard library. `kaggle_environments` appears only in the two scripts that run games. There is no trained model and no search: the agent is hand-written rules, measured against local games.
+The code is 20 Python files, about 4,650 lines, and it uses nothing outside the standard library. `kaggle_environments` appears only in the two scripts that run games. There is no trained model and no search: the code in this repository is my own rule-based implementation, which I wrote and measured against local games.
 
-The uploaded submission was one self-contained file, because Kaggle simulation competitions take a single file: a `main.py` of 551,125 bytes with the whole agent inside it. The `main.py` in this repository is 1,309 bytes and imports the 20 modules, so this is the same agent split into readable modules, not the uploaded file, and the module layout here could not be submitted as it stands. Nothing here proves the logic in the repository matches V85 line for line; it is the modular version of the agent he built for the competition.
+The uploaded submission was one self-contained file, because Kaggle simulation competitions take a single file: a `main.py` of 551,125 bytes with the whole agent inside it. The `main.py` in this repository is 1,309 bytes and imports the 20 modules, so this repository is my own implementation written as modules, not the uploaded file, and the module layout here could not be submitted as it stands. The uploaded V85 bundle is a different thing: one merged file built on public Apache-2.0 Kaggle notebooks, with those notebooks' authors credited inside that file, and my own layer pack of five rules on top.
 
 ### Competition result
 
@@ -231,7 +231,7 @@ The uploaded submission was one self-contained file, because Kaggle simulation c
 | Final score | 4202.9 |
 | Version submitted last | V85, uploaded as `submission_V85_best.tar.gz` |
 | Uploaded file | one self-contained `main.py`, 551,125 bytes |
-| This repository | the same agent split into 20 modules, with a 1,309 byte `main.py` |
+| This repository | my own modular implementation: 20 files, with a 1,309 byte `main.py` |
 
 ### How a turn is decided
 
@@ -402,7 +402,7 @@ The `kaggriculture` environment itself ships with the competition. The published
 
 ### State of the repository
 
-- Nothing in the repository proves its logic matches V85: the upload was one inlined file of 551 KB and this is a modular version of it. The uploaded file itself is kept unchanged at `submission/submission_V85_best.tar.gz`.
+- The repository is my own implementation, not a split of V85: the upload was one inlined file of 551 KB, built on public Apache-2.0 Kaggle notebooks with my own layer pack on top. The uploaded file itself is kept unchanged at `submission/submission_V85_best.tar.gz`, so the credits inside it stay verifiable.
 - The repository imports and builds the agent: `python -c "import main"` succeeds. The last commit did not run as committed, so the missing names were defined (`MILK_PRICE_THRESHOLD`, `WOOL_PRICE_THRESHOLD` and `ANIMAL_CASH_BUFFER` in `constants.py`, `LAND_SCHEDULE` in `market.py`) and `_seed_orders` was moved inside `MarketManager`.
 - `head_to_head.py` takes the opponent folder from `--rival-dir` or the `KAG_RIVAL_DIR` environment variable, where it used to hold a fixed Windows path from the author's machine.
 - Board size, turns per day and season length are read from `constants.py` rather than from the observation, so a different match configuration would be read against the wrong grid.
